@@ -1,1750 +1,1245 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { ArrowRight, ArrowLeft, RotateCcw, Sparkles, Move } from 'lucide-react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSACO Learning Lab: Semiconductor Career Quiz</title>
+</head>
+<body style="margin:0; padding:24px 16px; background:#FAFAFA;">
 
-// ============================================================================
-// DATA: QUESTIONS, CIRCULAR TEXT THEMES & CAREER TRACKS
-// ============================================================================
+<!-- =====================================================================
+  SSACO.ORG SEMICONDUCTOR CAREER QUIZ (COPY FROM <style> TO </div> FOR SQUARESPACE)
+  100% Pure HTML + CSS (Zero JavaScript)
+====================================================================== -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
 
-const QUESTIONS = [
-  {
-    id: 'q1',
-    circularText: 'CHIP DESIGN ✦ FAB TOOLS ✦ REAL PRODUCTS ✦ PHYSICS ✦ ',
-    title: 'Which kind of work sounds most interesting right now?',
-    options: [
-      {
-        id: 'q1-design',
-        track: 'design',
-        main: 'Designing circuits and chip layouts',
-        sub: 'Digital or analog architecture and verifying how a chip computes.',
-      },
-      {
-        id: 'q1-fab',
-        track: 'fab',
-        main: 'Running factory tools and physical hardware',
-        sub: 'Keeping cleanroom machines and wafer production lines running.',
-      },
-      {
-        id: 'q1-biz',
-        track: 'biz',
-        main: 'Working with customers on real products',
-        sub: 'Matching chips to devices and guiding technical decisions.',
-      },
-      {
-        id: 'q1-res',
-        track: 'res',
-        main: 'Researching physics and new materials',
-        sub: 'Next-generation transistors, photonics, or quantum hardware.',
-      },
-    ],
-  },
-  {
-    id: 'q2',
-    circularText: 'EDA DESK ✦ CLEANROOM ✦ CLIENT DEMO ✦ R&D LAB ✦ ',
-    title: 'Where do you do your best work?',
-    options: [
-      {
-        id: 'q2-desk',
-        track: 'design',
-        main: 'At a desk with dual monitors and EDA tools',
-        sub: 'Quiet, focused simulation and layout work.',
-      },
-      {
-        id: 'q2-cleanroom',
-        track: 'fab',
-        main: 'On a fab floor or inside a cleanroom',
-        sub: 'On your feet around robotics and wafer processing tools.',
-      },
-      {
-        id: 'q2-client',
-        track: 'biz',
-        main: 'In customer meetings and product demos',
-        sub: 'Splitting time between engineering teams and external partners.',
-      },
-      {
-        id: 'q2-lab',
-        track: 'res',
-        main: 'In an R&D or characterization lab',
-        sub: 'Working with probe stations, scopes, and early prototypes.',
-      },
-    ],
-  },
-  {
-    id: 'q3',
-    circularText: 'VERILOG CODE ✦ TEST BENCH ✦ SYSTEM BOARDS ✦ NANOSCALE ✦ ',
-    title: 'What do you prefer spending most of your time on?',
-    options: [
-      {
-        id: 'q3-sw',
-        track: 'design',
-        main: 'Code, logic, and digital simulation',
-        sub: 'Verilog, Python scripts, and timing verification.',
-      },
-      {
-        id: 'q3-hw',
-        track: 'fab',
-        main: 'Physical equipment and test benches',
-        sub: 'Calibrating chambers and fixing mechanical or electrical faults.',
-      },
-      {
-        id: 'q3-both',
-        track: 'biz',
-        main: 'System boards and product integration',
-        sub: 'Getting chips working inside cars, phones, or medical devices.',
-      },
-      {
-        id: 'q3-phys',
-        track: 'res',
-        main: 'Materials and semiconductor physics',
-        sub: 'How electrons, light, and chemistry behave at the nanoscale.',
-      },
-    ],
-  },
-  {
-    id: 'q4',
-    circularText: 'DEEP FOCUS ✦ TEAM OPS ✦ CLIENT PITCH ✦ LAB PAPERS ✦ ',
-    title: 'How much customer-facing communication do you want in your week?',
-    options: [
-      {
-        id: 'q4-love',
-        track: 'biz',
-        main: 'A lot. I like talking to customers and pitching solutions.',
-      },
-      {
-        id: 'q4-team',
-        track: 'fab',
-        main: 'Mostly internal collaboration with technicians, engineers, and vendors.',
-      },
-      {
-        id: 'q4-deep',
-        track: 'design',
-        main: 'Minimal meetings so I can stay in deep technical focus.',
-      },
-      {
-        id: 'q4-mentor',
-        track: 'res',
-        main: 'Writing technical papers, data reports, and presenting lab findings.',
-      },
-    ],
-  },
-  {
-    id: 'q5',
-    circularText: 'WAVEFORMS ✦ HARDWARE ✦ TRADE-OFFS ✦ EXPERIMENTS ✦ ',
-    title: 'When something breaks on a project, what do you check first?',
-    options: [
-      {
-        id: 'q5-debug',
-        track: 'design',
-        main: 'Waveforms, timing diagrams, and simulation logs',
-      },
-      {
-        id: 'q5-fix',
-        track: 'fab',
-        main: 'Physical sensors, power rails, and hardware connections',
-      },
-      {
-        id: 'q5-tradeoff',
-        track: 'biz',
-        main: 'Schedule, cost trade-offs, and practical workarounds with the team',
-      },
-      {
-        id: 'q5-test',
-        track: 'res',
-        main: 'Controlled lab experiments to isolate the underlying physics',
-      },
-    ],
-  },
-  {
-    id: 'q6',
-    circularText: 'DIGITAL LOGIC ✦ CONTROLS ✦ ECONOMICS ✦ MATERIALS ✦ ',
-    title: 'Which coursework feels most natural to you?',
-    options: [
-      {
-        id: 'q6-cs',
-        track: 'design',
-        main: 'Computer science, digital logic, and electronics',
-      },
-      {
-        id: 'q6-mech',
-        track: 'fab',
-        main: 'Mechanical systems, controls, and manufacturing labs',
-      },
-      {
-        id: 'q6-econ',
-        track: 'biz',
-        main: 'Engineering paired with economics, supply chain, or product management',
-      },
-      {
-        id: 'q6-chem',
-        track: 'res',
-        main: 'Physics, chemistry, and materials science',
-      },
-    ],
-  },
-  {
-    id: 'q7',
-    circularText: 'CPU CORES ✦ EUV LITHO ✦ PRODUCT LAUNCH ✦ PHOTONICS ✦ ',
-    title: 'Which part of a modern chip would you want to understand deeply?',
-    options: [
-      {
-        id: 'q7-cpu',
-        track: 'design',
-        main: 'How processor cores, memory, and low-power circuits are floorplanned',
-      },
-      {
-        id: 'q7-wafer',
-        track: 'fab',
-        main: 'How EUV lithography, etching, and packaging work at scale',
-      },
-      {
-        id: 'q7-launch',
-        track: 'biz',
-        main: 'How chipmakers partner with car and device brands to ship products',
-      },
-      {
-        id: 'q7-quantum',
-        track: 'res',
-        main: 'What comes next: silicon photonics, GaN/SiC, or quantum hardware',
-      },
-    ],
-  },
-  {
-    id: 'q8',
-    circularText: 'TAPE-OUT ✦ HIGH YIELD ✦ SILICON FIT ✦ BREAKTHROUGH ✦ ',
-    title: 'What kind of outcome would feel most rewarding in your career?',
-    options: [
-      {
-        id: 'q8-arch',
-        track: 'design',
-        main: 'Seeing a circuit you designed taped out into millions of devices',
-      },
-      {
-        id: 'q8-ops',
-        track: 'fab',
-        main: 'Turning raw silicon wafers into high-yield physical chips',
-      },
-      {
-        id: 'q8-bridge',
-        track: 'biz',
-        main: 'Helping hardware teams pick and integrate the right silicon',
-      },
-      {
-        id: 'q8-breakthrough',
-        track: 'res',
-        main: 'Discovering device or material breakthroughs for future computing',
-      },
-    ],
-  },
-];
+  .ssa-quiz-wrap {
+    --accent: #D94841;
+    --accent-hover: #BF3B35;
+    --ink: #16181A;
+    --ink-2: #555B64;
+    --ink-3: #838992;
+    --line: #E6E6E2;
+    --bg: #FFFFFF;
+    --bg-soft: #F7F7F4;
 
-const TRACK_DATA = {
-  design: {
-    id: 'design',
-    title: 'Chip Design & Architecture',
-    desc: 'Strong fit if you like structured logic, circuit layout, and deep focus work.',
-    careers: [
-      {
-        name: 'Physical Design Engineer',
-        why: 'Turns logical chip blueprints into the exact geometric transistor floorplan for manufacturing.',
-        linkText: 'View career card',
-        href: 'https://ssaco.org/silicon-stories',
-        liveStory: false,
-      },
-      {
-        name: 'RTL / Digital Design Engineer',
-        why: 'Writes Verilog and SystemVerilog defining how processors and accelerators compute.',
-        linkText: 'View career card',
-        href: 'https://ssaco.org/silicon-stories',
-        liveStory: false,
-      },
-      {
-        name: 'Verification / FPGA Engineer',
-        why: 'Tests billion-transistor designs in simulation and on FPGAs before tape-out.',
-        linkText: 'View career card',
-        href: 'https://ssaco.org/silicon-stories',
-        liveStory: false,
-      },
-    ],
-  },
-  fab: {
-    id: 'fab',
-    title: 'Fab, Packaging & Hardware',
-    desc: 'Strong fit if you like hands-on troubleshooting, precision tools, and physical silicon.',
-    careers: [
-      {
-        name: 'Equipment Engineer (Noah Willis, TSMC)',
-        why: 'Maintains, calibrates, and troubleshoots wafer fabrication tools inside the cleanroom.',
-        linkText: 'Read Noah’s story',
-        href: 'https://ssaco.org/silicon-stories#noah-story',
-        liveStory: true,
-      },
-      {
-        name: 'Process & Yield Engineer',
-        why: 'Tunes lithography, etch, and deposition recipes so each wafer produces more working dies.',
-        linkText: 'View career card',
-        href: 'https://ssaco.org/silicon-stories',
-        liveStory: false,
-      },
-      {
-        name: 'Packaging & Test Engineer',
-        why: 'Connects finished dies into 2.5D/3D packages and validates hardware performance.',
-        linkText: 'View career card',
-        href: 'https://ssaco.org/silicon-stories',
-        liveStory: false,
-      },
-    ],
-  },
-  biz: {
-    id: 'biz',
-    title: 'Applications & Technical Sales',
-    desc: 'Strong fit if you combine engineering knowledge with customer collaboration and product strategy.',
-    careers: [
-      {
-        name: 'Technical Sales Engineer (Sunny, TI)',
-        why: 'Works with hardware startups and large manufacturers to pick chips and solve system trade-offs.',
-        linkText: 'Read Sunny’s story',
-        href: 'https://ssaco.org/silicon-stories#sunny-story',
-        liveStory: true,
-      },
-      {
-        name: 'Field Applications Engineer (FAE)',
-        why: 'Reviews customer schematics, builds evaluation boards, and debugs real hardware bring-up.',
-        linkText: 'View career card',
-        href: 'https://ssaco.org/silicon-stories',
-        liveStory: false,
-      },
-      {
-        name: 'Product Marketing Engineer',
-        why: 'Defines what chips a company builds next based on customer needs and market gaps.',
-        linkText: 'View career card',
-        href: 'https://ssaco.org/silicon-stories',
-        liveStory: false,
-      },
-    ],
-  },
-  res: {
-    id: 'res',
-    title: 'Research & Materials',
-    desc: 'Strong fit if you want to work on fundamental physics, new materials, and future devices.',
-    careers: [
-      {
-        name: 'Semiconductor Research Engineer',
-        why: 'Investigates new transistor structures, compute architectures, and advanced lithography.',
-        linkText: 'View career card',
-        href: 'https://ssaco.org/silicon-stories',
-        liveStory: false,
-      },
-      {
-        name: 'Device Physics / Materials Engineer',
-        why: 'Studies electron transport, wide-bandgap materials (GaN/SiC), and nanoscale structures.',
-        linkText: 'View career card',
-        href: 'https://ssaco.org/silicon-stories',
-        liveStory: false,
-      },
-      {
-        name: 'Photonics / Quantum Hardware Engineer',
-        why: 'Builds optical interconnects, MEMS sensors, and cryogenic quantum hardware on silicon.',
-        linkText: 'View career card',
-        href: 'https://ssaco.org/silicon-stories',
-        liveStory: false,
-      },
-    ],
-  },
-};
+    /* Pure CSS 8-Question Score Counters */
+    --d1: 0; --d2: 0; --d3: 0; --d4: 0; --d5: 0; --d6: 0; --d7: 0; --d8: 0;
+    --f1: 0; --f2: 0; --f3: 0; --f4: 0; --f5: 0; --f6: 0; --f7: 0; --f8: 0;
+    --b1: 0; --b2: 0; --b3: 0; --b4: 0; --b5: 0; --b6: 0; --b7: 0; --b8: 0;
+    --r1: 0; --r2: 0; --r3: 0; --r4: 0; --r5: 0; --r6: 0; --r7: 0; --r8: 0;
 
-// ============================================================================
-// COMPONENT 1: INTERACTIVE TECHTEXT (Physics-Driven Technical Canvas Headline)
-// ============================================================================
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--ink);
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 12px 0 48px;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+  }
 
-function TechText({
-  lines = ['Find Your', 'Semiconductor', 'Career Track'],
-  fontWeight = 600,
-  dashLength = 4,
-  dashGap = 2,
-  specks = 15,
-  reach = 200,
-  softness = 0.7,
-  strokeWidth = 1.5,
-  bounce = 0.4,
-  accentColor = '#D94841',
-  color = '#16181A',
-  clickKick = true,
-  labels = true,
-  selection = true,
-  draggable = true,
-  sweep = true,
-}) {
-  const containerRef = useRef(null);
-  const canvasRef = useRef(null);
-  const stateRef = useRef({
-    letters: [],
-    particles: [],
-    mouse: { x: -9999, y: -9999, active: false },
-    draggingIndex: -1,
-    dragOffset: { x: 0, y: 0 },
-    width: 0,
-    height: 0,
-    fontSize: 80,
-    sweepX: -200,
-    time: 0,
-  });
+  .ssa-quiz-wrap * {
+    box-sizing: border-box;
+  }
 
-  useEffect(() => {
-    const container = containerRef.current;
-    const canvas = canvasRef.current;
-    if (!container || !canvas) return;
+  /* Tally every question into its track */
+  .ssa-quiz-wrap:has(#q1-design:checked)       { --d1: 1; }
+  .ssa-quiz-wrap:has(#q2-desk:checked)         { --d2: 1; }
+  .ssa-quiz-wrap:has(#q3-sw:checked)           { --d3: 1; }
+  .ssa-quiz-wrap:has(#q4-deep:checked)         { --d4: 1; }
+  .ssa-quiz-wrap:has(#q5-debug:checked)        { --d5: 1; }
+  .ssa-quiz-wrap:has(#q6-cs:checked)           { --d6: 1; }
+  .ssa-quiz-wrap:has(#q7-cpu:checked)          { --d7: 1; }
+  .ssa-quiz-wrap:has(#q8-arch:checked)         { --d8: 1; }
 
-    const ctx = canvas.getContext('2d');
-    let animId;
+  .ssa-quiz-wrap:has(#q1-fab:checked)          { --f1: 1; }
+  .ssa-quiz-wrap:has(#q2-cleanroom:checked)    { --f2: 1; }
+  .ssa-quiz-wrap:has(#q3-hw:checked)           { --f3: 1; }
+  .ssa-quiz-wrap:has(#q4-team:checked)         { --f4: 1; }
+  .ssa-quiz-wrap:has(#q5-fix:checked)          { --f5: 1; }
+  .ssa-quiz-wrap:has(#q6-mech:checked)         { --f6: 1; }
+  .ssa-quiz-wrap:has(#q7-wafer:checked)        { --f7: 1; }
+  .ssa-quiz-wrap:has(#q8-ops:checked)          { --f8: 1; }
 
-    // Build letter layout & micro-specks based on container dimensions
-    const layout = () => {
-      const rect = container.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(300, rect.width);
+  .ssa-quiz-wrap:has(#q1-biz:checked)          { --b1: 1; }
+  .ssa-quiz-wrap:has(#q2-client:checked)       { --b2: 1; }
+  .ssa-quiz-wrap:has(#q3-both:checked)         { --b3: 1; }
+  .ssa-quiz-wrap:has(#q4-love:checked)         { --b4: 1; }
+  .ssa-quiz-wrap:has(#q5-tradeoff:checked)     { --b5: 1; }
+  .ssa-quiz-wrap:has(#q6-econ:checked)         { --b6: 1; }
+  .ssa-quiz-wrap:has(#q7-launch:checked)       { --b7: 1; }
+  .ssa-quiz-wrap:has(#q8-bridge:checked)       { --b8: 1; }
 
-      // Responsive font sizing for bold, generous hero typography
-      let fontSize = 86;
-      if (w < 500) fontSize = 40;
-      else if (w < 680) fontSize = 52;
-      else if (w < 900) fontSize = 66;
-      else if (w < 1120) fontSize = 76;
+  .ssa-quiz-wrap:has(#q1-res:checked)          { --r1: 1; }
+  .ssa-quiz-wrap:has(#q2-lab:checked)          { --r2: 1; }
+  .ssa-quiz-wrap:has(#q3-phys:checked)         { --r3: 1; }
+  .ssa-quiz-wrap:has(#q4-mentor:checked)       { --r4: 1; }
+  .ssa-quiz-wrap:has(#q5-test:checked)         { --r5: 1; }
+  .ssa-quiz-wrap:has(#q6-chem:checked)         { --r6: 1; }
+  .ssa-quiz-wrap:has(#q7-quantum:checked)      { --r7: 1; }
+  .ssa-quiz-wrap:has(#q8-breakthrough:checked) { --r8: 1; }
 
-      const lineHeight = fontSize * 1.14;
-      const verticalPad = Math.max(42, fontSize * 0.55);
-      const h = Math.round(lines.length * lineHeight + verticalPad * 2);
+  .ssa-q-radio {
+    display: none !important;
+  }
 
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  .ssa-quiz-shell {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 52px 52px;
+    min-height: 620px;
+    display: flex;
+    flex-direction: column;
+  }
 
-      stateRef.current.width = w;
-      stateRef.current.height = h;
-      stateRef.current.fontSize = fontSize;
+  /* Minimal Header */
+  .ssa-quiz-topbar {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ssa-brand-mark {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ssa-brand-mark .brand-ssa { color: var(--accent); }
+  .ssa-brand-mark .brand-co  { color: var(--ink); }
+  .ssa-brand-sep { color: #CCCCCC; font-weight: 400; }
+  .ssa-brand-sub {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-2);
+    letter-spacing: 0;
+  }
+  .ssa-quiz-meta {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
 
-      ctx.font = `${fontWeight} ${fontSize}px 'Newsreader', Georgia, serif`;
-      ctx.textBaseline = 'middle';
+  /* Step Panels */
+  .ssa-step {
+    display: none;
+    padding: 56px 0 36px;
+    flex: 1;
+    animation: ssaFade 0.18s ease;
+  }
+  @keyframes ssaFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
 
-      const letterSpacingPx = -0.025 * fontSize;
-      const letters = [];
-      let globalIdx = 0;
+  #qz-step-0:checked ~ .ssa-quiz-shell .step-0,
+  #qz-step-1:checked ~ .ssa-quiz-shell .step-1,
+  #qz-step-2:checked ~ .ssa-quiz-shell .step-2,
+  #qz-step-3:checked ~ .ssa-quiz-shell .step-3,
+  #qz-step-4:checked ~ .ssa-quiz-shell .step-4,
+  #qz-step-5:checked ~ .ssa-quiz-shell .step-5,
+  #qz-step-6:checked ~ .ssa-quiz-shell .step-6,
+  #qz-step-7:checked ~ .ssa-quiz-shell .step-7,
+  #qz-step-8:checked ~ .ssa-quiz-shell .step-8,
+  #qz-step-res:checked ~ .ssa-quiz-shell .step-res {
+    display: block;
+  }
 
-      lines.forEach((line, lineIdx) => {
-        const chars = line.split('');
-        const widths = chars.map((ch) => ctx.measureText(ch).width);
-        const totalW =
-          widths.reduce((acc, cw) => acc + cw, 0) +
-          Math.max(0, chars.length - 1) * letterSpacingPx;
+  /* =================================================================
+     STEP 0: BALANCED TWO-COLUMN INTRO
+  ================================================================== */
+  .ssa-start-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 64px;
+    align-items: center;
+    padding-top: 12px;
+  }
+  .ssa-start-title {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 46px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-transform: none !important;
+    margin: 0 0 18px;
+  }
+  .ssa-start-desc {
+    font-size: 16.5px;
+    color: var(--ink-2);
+    line-height: 1.65;
+    margin: 0 0 32px;
+    max-width: 520px;
+  }
 
-        let cursorX = (w - totalW) / 2;
-        const centerY = verticalPad + lineHeight * (lineIdx + 0.5);
+  .ssa-tracks-preview {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 26px 28px;
+  }
+  .ssa-tracks-heading {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+    margin: 0 0 12px;
+  }
+  .ssa-tracks-ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ssa-tracks-ul li {
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .ssa-tracks-ul li:first-child {
+    border-top: none;
+    padding-top: 2px;
+  }
+  .ssa-tracks-ul li:last-child {
+    padding-bottom: 2px;
+  }
+  .ssa-tracks-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .ssa-tracks-sub {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    margin-top: 2px;
+  }
 
-        chars.forEach((ch, charIdx) => {
-          const cw = widths[charIdx];
-          if (ch !== ' ') {
-            const cx = cursorX + cw / 2;
-            const prev = stateRef.current.letters[globalIdx];
-            letters.push({
-              char: ch,
-              idx: globalIdx,
-              homeX: cx,
-              homeY: centerY,
-              x: prev ? prev.x : cx,
-              y: prev ? prev.y : centerY,
-              vx: prev ? prev.vx : 0,
-              vy: prev ? prev.vy : 0,
-              rot: prev ? prev.rot : 0,
-              vrot: prev ? prev.vrot : 0,
-              w: cw,
-              h: fontSize * 0.82,
-              hoverAmt: 0,
-              isAccent: lineIdx === 1, // "Semiconductor" gets subtle crimson technical highlights
-            });
-            globalIdx++;
-          }
-          cursorX += cw + letterSpacingPx;
-        });
-      });
+  /* Buttons */
+  .ssa-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    background: var(--ink);
+    color: #FFFFFF;
+    border: 1px solid var(--ink);
+    border-radius: 6px;
+    padding: 11px 22px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease;
+    user-select: none;
+  }
+  .ssa-btn-primary:hover {
+    background: #2E3238;
+    border-color: #2E3238;
+  }
 
-      stateRef.current.letters = letters;
+  .ssa-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    background: transparent;
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 16px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease;
+    user-select: none;
+  }
+  .ssa-btn-secondary:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
 
-      // Initialize ambient technical micro-specks
-      if (stateRef.current.particles.length === 0) {
-        const parts = [];
-        for (let i = 0; i < specks; i++) {
-          parts.push({
-            x: Math.random() * w,
-            y: Math.random() * h,
-            vx: (Math.random() - 0.5) * 0.35,
-            vy: (Math.random() - 0.5) * 0.35,
-            size: 1.5 + Math.random() * 2,
-            alpha: 0.2 + Math.random() * 0.35,
-            isCrimson: i % 3 === 0,
-          });
-        }
-        stateRef.current.particles = parts;
-      }
-    };
+  /* =================================================================
+     QUESTION SCREENS (CLEAN SINGLE-COLUMN LIST)
+  ================================================================== */
+  .ssa-q-inner {
+    max-width: 780px;
+  }
+  .ssa-progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+  }
+  .ssa-progress-track {
+    width: 100%;
+    height: 2px;
+    background: var(--line);
+    margin-bottom: 28px;
+  }
+  .ssa-progress-fill {
+    height: 100%;
+    background: var(--ink);
+  }
 
-    layout();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(layout);
+  .ssa-q-title {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    text-transform: none !important;
+    margin: 0 0 24px;
+  }
+
+  /* Clean Row List instead of 2x2 AI cards */
+  .ssa-opt-list {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 28px;
+  }
+  .ssa-opt-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 14px;
+    border-top: 1px solid var(--line);
+    cursor: pointer;
+    transition: background 0.12s ease;
+    user-select: none;
+  }
+  .ssa-opt-row:first-child {
+    border-top: none;
+  }
+  .ssa-opt-row:hover {
+    background: var(--bg-soft);
+  }
+  .ssa-radio-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    border: 1.5px solid #C6C9CE;
+    background: #FFFFFF;
+    flex-shrink: 0;
+    margin-top: 3px;
+    position: relative;
+    transition: border-color 0.15s ease;
+  }
+  .ssa-opt-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ssa-opt-main {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .ssa-opt-sub {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+
+  /* Selected Row State */
+  .ssa-quiz-wrap:has(#q1-design:checked) label[for="q1-design"],
+  .ssa-quiz-wrap:has(#q1-fab:checked) label[for="q1-fab"],
+  .ssa-quiz-wrap:has(#q1-biz:checked) label[for="q1-biz"],
+  .ssa-quiz-wrap:has(#q1-res:checked) label[for="q1-res"],
+  .ssa-quiz-wrap:has(#q2-desk:checked) label[for="q2-desk"],
+  .ssa-quiz-wrap:has(#q2-cleanroom:checked) label[for="q2-cleanroom"],
+  .ssa-quiz-wrap:has(#q2-client:checked) label[for="q2-client"],
+  .ssa-quiz-wrap:has(#q2-lab:checked) label[for="q2-lab"],
+  .ssa-quiz-wrap:has(#q3-sw:checked) label[for="q3-sw"],
+  .ssa-quiz-wrap:has(#q3-hw:checked) label[for="q3-hw"],
+  .ssa-quiz-wrap:has(#q3-both:checked) label[for="q3-both"],
+  .ssa-quiz-wrap:has(#q3-phys:checked) label[for="q3-phys"],
+  .ssa-quiz-wrap:has(#q4-love:checked) label[for="q4-love"],
+  .ssa-quiz-wrap:has(#q4-team:checked) label[for="q4-team"],
+  .ssa-quiz-wrap:has(#q4-deep:checked) label[for="q4-deep"],
+  .ssa-quiz-wrap:has(#q4-mentor:checked) label[for="q4-mentor"],
+  .ssa-quiz-wrap:has(#q5-debug:checked) label[for="q5-debug"],
+  .ssa-quiz-wrap:has(#q5-fix:checked) label[for="q5-fix"],
+  .ssa-quiz-wrap:has(#q5-tradeoff:checked) label[for="q5-tradeoff"],
+  .ssa-quiz-wrap:has(#q5-test:checked) label[for="q5-test"],
+  .ssa-quiz-wrap:has(#q6-cs:checked) label[for="q6-cs"],
+  .ssa-quiz-wrap:has(#q6-mech:checked) label[for="q6-mech"],
+  .ssa-quiz-wrap:has(#q6-econ:checked) label[for="q6-econ"],
+  .ssa-quiz-wrap:has(#q6-chem:checked) label[for="q6-chem"],
+  .ssa-quiz-wrap:has(#q7-cpu:checked) label[for="q7-cpu"],
+  .ssa-quiz-wrap:has(#q7-wafer:checked) label[for="q7-wafer"],
+  .ssa-quiz-wrap:has(#q7-launch:checked) label[for="q7-launch"],
+  .ssa-quiz-wrap:has(#q7-quantum:checked) label[for="q7-quantum"],
+  .ssa-quiz-wrap:has(#q8-arch:checked) label[for="q8-arch"],
+  .ssa-quiz-wrap:has(#q8-ops:checked) label[for="q8-ops"],
+  .ssa-quiz-wrap:has(#q8-bridge:checked) label[for="q8-bridge"],
+  .ssa-quiz-wrap:has(#q8-breakthrough:checked) label[for="q8-breakthrough"] {
+    background: var(--bg-soft);
+  }
+
+  .ssa-quiz-wrap:has(#q1-design:checked) label[for="q1-design"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q1-fab:checked) label[for="q1-fab"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q1-biz:checked) label[for="q1-biz"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q1-res:checked) label[for="q1-res"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q2-desk:checked) label[for="q2-desk"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q2-cleanroom:checked) label[for="q2-cleanroom"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q2-client:checked) label[for="q2-client"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q2-lab:checked) label[for="q2-lab"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q3-sw:checked) label[for="q3-sw"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q3-hw:checked) label[for="q3-hw"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q3-both:checked) label[for="q3-both"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q3-phys:checked) label[for="q3-phys"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q4-love:checked) label[for="q4-love"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q4-team:checked) label[for="q4-team"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q4-deep:checked) label[for="q4-deep"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q4-mentor:checked) label[for="q4-mentor"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q5-debug:checked) label[for="q5-debug"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q5-fix:checked) label[for="q5-fix"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q5-tradeoff:checked) label[for="q5-tradeoff"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q5-test:checked) label[for="q5-test"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q6-cs:checked) label[for="q6-cs"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q6-mech:checked) label[for="q6-mech"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q6-econ:checked) label[for="q6-econ"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q6-chem:checked) label[for="q6-chem"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q7-cpu:checked) label[for="q7-cpu"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q7-wafer:checked) label[for="q7-wafer"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q7-launch:checked) label[for="q7-launch"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q7-quantum:checked) label[for="q7-quantum"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q8-arch:checked) label[for="q8-arch"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q8-ops:checked) label[for="q8-ops"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q8-bridge:checked) label[for="q8-bridge"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q8-breakthrough:checked) label[for="q8-breakthrough"] .ssa-radio-dot {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: inset 0 0 0 3px #FFFFFF;
+  }
+
+  .ssa-nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* =================================================================
+     RESULTS SCREEN (RANKED BY PURE CSS SCORE OUT OF 8)
+  ================================================================== */
+  .ssa-res-intro {
+    margin-bottom: 28px;
+  }
+  .ssa-res-intro h3 {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-transform: none !important;
+    margin: 0 0 6px;
+  }
+  .ssa-res-intro p {
+    font-size: 14.5px;
+    color: var(--ink-2);
+    margin: 0;
+  }
+
+  .ssa-res-fallback {
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 24px;
+    background: var(--bg-soft);
+  }
+  .ssa-quiz-wrap:has(input[name^="q"]:checked) .ssa-res-fallback {
+    display: none;
+  }
+
+  .ssa-res-tracks {
+    --score-d: calc(var(--d1) + var(--d2) + var(--d3) + var(--d4) + var(--d5) + var(--d6) + var(--d7) + var(--d8));
+    --score-f: calc(var(--f1) + var(--f2) + var(--f3) + var(--f4) + var(--f5) + var(--f6) + var(--f7) + var(--f8));
+    --score-b: calc(var(--b1) + var(--b2) + var(--b3) + var(--b4) + var(--b5) + var(--b6) + var(--b7) + var(--b8));
+    --score-r: calc(var(--r1) + var(--r2) + var(--r3) + var(--r4) + var(--r5) + var(--r6) + var(--r7) + var(--r8));
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .ssa-res-track {
+    display: none;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 24px 26px;
+    background: var(--bg);
+  }
+
+  .ssa-quiz-wrap:has(#q1-design:checked, #q2-desk:checked, #q3-sw:checked, #q4-deep:checked, #q5-debug:checked, #q6-cs:checked, #q7-cpu:checked, #q8-arch:checked) .res-track-design {
+    display: block;
+    order: calc(8 - var(--score-d));
+  }
+  .ssa-quiz-wrap:has(#q1-fab:checked, #q2-cleanroom:checked, #q3-hw:checked, #q4-team:checked, #q5-fix:checked, #q6-mech:checked, #q7-wafer:checked, #q8-ops:checked) .res-track-fab {
+    display: block;
+    order: calc(8 - var(--score-f));
+  }
+  .ssa-quiz-wrap:has(#q1-biz:checked, #q2-client:checked, #q3-both:checked, #q4-love:checked, #q5-tradeoff:checked, #q6-econ:checked, #q7-launch:checked, #q8-bridge:checked) .res-track-biz {
+    display: block;
+    order: calc(8 - var(--score-b));
+  }
+  .ssa-quiz-wrap:has(#q1-res:checked, #q2-lab:checked, #q3-phys:checked, #q4-mentor:checked, #q5-test:checked, #q6-chem:checked, #q7-quantum:checked, #q8-breakthrough:checked) .res-track-res {
+    display: block;
+    order: calc(8 - var(--score-r));
+  }
+
+  .ssa-track-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+  .ssa-track-title {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ink);
+    text-transform: none !important;
+    margin: 0 0 4px;
+  }
+  .ssa-track-desc {
+    font-size: 14px;
+    color: var(--ink-2);
+    max-width: 580px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .ssa-score-box {
+    min-width: 150px;
+  }
+  .ssa-score-text {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+    text-align: right;
+  }
+  .score-d::after { counter-reset: sc var(--score-d); content: counter(sc) " / 8 matches"; }
+  .score-f::after { counter-reset: sc var(--score-f); content: counter(sc) " / 8 matches"; }
+  .score-b::after { counter-reset: sc var(--score-b); content: counter(sc) " / 8 matches"; }
+  .score-r::after { counter-reset: sc var(--score-r); content: counter(sc) " / 8 matches"; }
+
+  .ssa-score-bar {
+    width: 100%;
+    height: 5px;
+    background: var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .ssa-score-fill {
+    height: 100%;
+    background: var(--accent);
+  }
+  .fill-d { width: calc(var(--score-d) * 12.5%); }
+  .fill-f { width: calc(var(--score-f) * 12.5%); }
+  .fill-b { width: calc(var(--score-b) * 12.5%); }
+  .fill-r { width: calc(var(--score-r) * 12.5%); }
+
+  .ssa-career-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .ssa-career-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ssa-career-name {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .ssa-career-why {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .ssa-career-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .ssa-career-link:hover {
+    color: var(--accent);
+  }
+  .ssa-career-link.live-story {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  @media (max-width: 820px) {
+    .ssa-start-layout {
+      grid-template-columns: 1fr;
+      gap: 28px;
     }
+    .ssa-career-list {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .ssa-career-item {
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .ssa-career-item:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .ssa-quiz-shell { padding: 8px 20px 32px; min-height: 0; }
+    .ssa-step { padding: 28px 0 24px; }
+    .ssa-start-title { font-size: 32px; }
+    .ssa-q-title { font-size: 22px; }
+    .ssa-score-text { text-align: left; }
+  }
+</style>
 
-    const resizeObserver = new ResizeObserver(() => layout());
-    resizeObserver.observe(container);
+<div class="ssa-quiz-wrap">
+  <!-- STEP RADIOS -->
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-0" checked>
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-1">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-2">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-3">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-4">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-5">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-6">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-7">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-8">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-res">
 
-    // Pointer interaction handlers
-    const getPos = (e) => {
-      const rect = canvas.getBoundingClientRect();
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    };
+  <!-- ANSWER RADIOS (Q1 - Q8) -->
+  <input class="ssa-q-radio" type="radio" name="q1" id="q1-design">
+  <input class="ssa-q-radio" type="radio" name="q1" id="q1-fab">
+  <input class="ssa-q-radio" type="radio" name="q1" id="q1-biz">
+  <input class="ssa-q-radio" type="radio" name="q1" id="q1-res">
 
-    const handlePointerMove = (e) => {
-      const pos = getPos(e);
-      stateRef.current.mouse = { x: pos.x, y: pos.y, active: true };
+  <input class="ssa-q-radio" type="radio" name="q2" id="q2-desk">
+  <input class="ssa-q-radio" type="radio" name="q2" id="q2-cleanroom">
+  <input class="ssa-q-radio" type="radio" name="q2" id="q2-client">
+  <input class="ssa-q-radio" type="radio" name="q2" id="q2-lab">
 
-      if (draggable && stateRef.current.draggingIndex !== -1) {
-        const l = stateRef.current.letters[stateRef.current.draggingIndex];
-        if (l) {
-          l.x = pos.x - stateRef.current.dragOffset.x;
-          l.y = pos.y - stateRef.current.dragOffset.y;
-          l.vx = 0;
-          l.vy = 0;
-        }
-      }
-    };
+  <input class="ssa-q-radio" type="radio" name="q3" id="q3-sw">
+  <input class="ssa-q-radio" type="radio" name="q3" id="q3-hw">
+  <input class="ssa-q-radio" type="radio" name="q3" id="q3-both">
+  <input class="ssa-q-radio" type="radio" name="q3" id="q3-phys">
 
-    const handlePointerLeave = () => {
-      stateRef.current.mouse.active = false;
-      stateRef.current.draggingIndex = -1;
-    };
+  <input class="ssa-q-radio" type="radio" name="q4" id="q4-love">
+  <input class="ssa-q-radio" type="radio" name="q4" id="q4-team">
+  <input class="ssa-q-radio" type="radio" name="q4" id="q4-deep">
+  <input class="ssa-q-radio" type="radio" name="q4" id="q4-mentor">
 
-    const handlePointerDown = (e) => {
-      const pos = getPos(e);
-      stateRef.current.mouse = { x: pos.x, y: pos.y, active: true };
+  <input class="ssa-q-radio" type="radio" name="q5" id="q5-debug">
+  <input class="ssa-q-radio" type="radio" name="q5" id="q5-fix">
+  <input class="ssa-q-radio" type="radio" name="q5" id="q5-tradeoff">
+  <input class="ssa-q-radio" type="radio" name="q5" id="q5-test">
 
-      // Check if user grabbed a specific letter for dragging
-      let grabbed = -1;
-      if (draggable) {
-        for (let i = stateRef.current.letters.length - 1; i >= 0; i--) {
-          const l = stateRef.current.letters[i];
-          if (
-            Math.abs(pos.x - l.x) < l.w * 0.65 &&
-            Math.abs(pos.y - l.y) < l.h * 0.55
-          ) {
-            grabbed = i;
-            stateRef.current.draggingIndex = i;
-            stateRef.current.dragOffset = { x: pos.x - l.x, y: pos.y - l.y };
-            break;
-          }
-        }
-      }
+  <input class="ssa-q-radio" type="radio" name="q6" id="q6-cs">
+  <input class="ssa-q-radio" type="radio" name="q6" id="q6-mech">
+  <input class="ssa-q-radio" type="radio" name="q6" id="q6-econ">
+  <input class="ssa-q-radio" type="radio" name="q6" id="q6-chem">
 
-      // Click-kick spring impulse radiating from click point
-      if (clickKick) {
-        stateRef.current.letters.forEach((l, i) => {
-          if (i === grabbed) return;
-          const dx = l.x - pos.x;
-          const dy = l.y - pos.y;
-          const dist = Math.hypot(dx, dy) || 1;
-          if (dist < reach * 1.65) {
-            const strength = (1 - dist / (reach * 1.65)) * 18;
-            l.vx += (dx / dist) * strength;
-            l.vy += (dy / dist) * strength - 4;
-            l.vrot += ((Math.random() - 0.5) * 0.25) * (1 - dist / (reach * 1.65));
-          }
-        });
-      }
-    };
+  <input class="ssa-q-radio" type="radio" name="q7" id="q7-cpu">
+  <input class="ssa-q-radio" type="radio" name="q7" id="q7-wafer">
+  <input class="ssa-q-radio" type="radio" name="q7" id="q7-launch">
+  <input class="ssa-q-radio" type="radio" name="q7" id="q7-quantum">
 
-    const handlePointerUp = () => {
-      stateRef.current.draggingIndex = -1;
-    };
+  <input class="ssa-q-radio" type="radio" name="q8" id="q8-arch">
+  <input class="ssa-q-radio" type="radio" name="q8" id="q8-ops">
+  <input class="ssa-q-radio" type="radio" name="q8" id="q8-bridge">
+  <input class="ssa-q-radio" type="radio" name="q8" id="q8-breakthrough">
 
-    canvas.addEventListener('pointermove', handlePointerMove);
-    canvas.addEventListener('pointerleave', handlePointerLeave);
-    canvas.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('pointerup', handlePointerUp);
-
-    // Animation loop
-    const render = () => {
-      const st = stateRef.current;
-      const { width: w, height: h, fontSize, letters, particles, mouse } = st;
-      st.time += 0.016;
-
-      ctx.clearRect(0, 0, w, h);
-
-      // Update light sweep position
-      if (sweep) {
-        st.sweepX += 3.2;
-        if (st.sweepX > w + 260) st.sweepX = -260;
-      }
-
-      // 1) Draw floating technical micro-specks
-      particles.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0) p.x = w;
-        if (p.x > w) p.x = 0;
-        if (p.y < 0) p.y = h;
-        if (p.y > h) p.y = 0;
-
-        ctx.save();
-        ctx.fillStyle = p.isCrimson ? accentColor : '#838992';
-        ctx.globalAlpha = p.alpha;
-        ctx.fillRect(p.x, p.y, p.size, p.size);
-        ctx.restore();
-      });
-
-      // 2) Update physics & draw letters
-      const springK = 0.09 + bounce * 0.08;
-      const damping = 0.84 - bounce * 0.06;
-
-      ctx.font = `${fontWeight} ${fontSize}px 'Newsreader', Georgia, serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      let hoveredLetter = null;
-
-      letters.forEach((l, idx) => {
-        const isDragged = st.draggingIndex === idx;
-
-        if (!isDragged) {
-          // Cursor proximity repulsion force
-          if (mouse.active) {
-            const dx = l.x - mouse.x;
-            const dy = l.y - mouse.y;
-            const dist = Math.hypot(dx, dy);
-
-            if (dist < reach && dist > 0.1) {
-              const norm = 1 - dist / reach;
-              const eased = Math.pow(norm, 1 / Math.max(0.25, softness));
-              const force = eased * 2.4;
-              l.vx += (dx / dist) * force;
-              l.vy += (dy / dist) * force;
-              l.vrot += (dx / reach) * 0.008;
-              l.hoverAmt += (norm - l.hoverAmt) * 0.18;
-
-              if (dist < l.w * 0.85) hoveredLetter = l;
-            } else {
-              l.hoverAmt += (0 - l.hoverAmt) * 0.12;
-            }
-          } else {
-            l.hoverAmt += (0 - l.hoverAmt) * 0.12;
-          }
-
-          // Spring back to home coordinates
-          l.vx += (l.homeX - l.x) * springK;
-          l.vy += (l.homeY - l.y) * springK;
-          l.vrot += (0 - l.rot) * 0.12;
-
-          l.vx *= damping;
-          l.vy *= damping;
-          l.vrot *= 0.82;
-
-          l.x += l.vx;
-          l.y += l.vy;
-          l.rot += l.vrot;
-        } else {
-          l.hoverAmt = 1;
-          hoveredLetter = l;
-        }
-
-        // Sweep proximity highlight
-        const sweepDist = sweep ? Math.abs(l.x - st.sweepX) : 9999;
-        const sweepBoost = sweepDist < 110 ? (1 - sweepDist / 110) * 0.75 : 0;
-
-        const displacement = Math.hypot(l.x - l.homeX, l.y - l.homeY);
-        const activeLevel = Math.min(1, l.hoverAmt + displacement / 40 + sweepBoost);
-
-        // Draw subtle dashed tether line when displaced
-        if (displacement > 3.5) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.setLineDash([dashLength, dashGap]);
-          ctx.strokeStyle = accentColor;
-          ctx.globalAlpha = Math.min(0.65, displacement / 45);
-          ctx.lineWidth = strokeWidth * 0.8;
-          ctx.moveTo(l.homeX, l.homeY);
-          ctx.lineTo(l.x, l.y);
-          ctx.stroke();
-
-          // Home anchor dot
-          ctx.setLineDash([]);
-          ctx.fillStyle = accentColor;
-          ctx.beginPath();
-          ctx.arc(l.homeX, l.homeY, 2.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // Draw letter with optional dashed technical selection frame
-        ctx.save();
-        ctx.translate(l.x, l.y);
-        ctx.rotate(l.rot);
-
-        if (selection && activeLevel > 0.18) {
-          const padX = 5;
-          const padY = 4;
-          const bx = -l.w / 2 - padX;
-          const by = -l.h / 2 - padY;
-          const bw = l.w + padX * 2;
-          const bh = l.h + padY * 2;
-
-          ctx.save();
-          ctx.setLineDash([dashLength, dashGap]);
-          ctx.strokeStyle = l.isAccent || isDragged ? accentColor : '#838992';
-          ctx.lineWidth = strokeWidth * 0.75;
-          ctx.globalAlpha = Math.min(0.75, activeLevel * 0.7);
-          ctx.strokeRect(bx, by, bw, bh);
-
-          // Tiny corner ticks
-          ctx.setLineDash([]);
-          ctx.fillStyle = accentColor;
-          const t = 2.5;
-          ctx.fillRect(bx - 1, by - 1, t, t);
-          ctx.fillRect(bx + bw - t + 1, by - 1, t, t);
-          ctx.fillRect(bx - 1, by + bh - t + 1, t, t);
-          ctx.fillRect(bx + bw - t + 1, by + bh - t + 1, t, t);
-          ctx.restore();
-        }
-
-        // Render the letter glyph
-        ctx.fillStyle =
-          isDragged || (l.isAccent && sweepBoost > 0.35)
-            ? accentColor
-            : color;
-        ctx.fillText(l.char, 0, 0);
-
-        // Subtle crimson outline shimmer during sweep or drag
-        if (sweepBoost > 0.25 || isDragged) {
-          ctx.save();
-          ctx.setLineDash([dashLength, dashGap]);
-          ctx.strokeStyle = accentColor;
-          ctx.lineWidth = 1;
-          ctx.globalAlpha = Math.max(sweepBoost * 0.65, isDragged ? 0.8 : 0);
-          ctx.strokeText(l.char, 0, 0);
-          ctx.restore();
-        }
-
-        ctx.restore();
-      });
-
-      // 3) Technical coordinate label near active/hovered letter
-      if (labels && hoveredLetter) {
-        const lx = Math.min(w - 110, Math.max(12, hoveredLetter.x + hoveredLetter.w / 2 + 10));
-        const ly = Math.max(18, hoveredLetter.y - hoveredLetter.h / 2 - 12);
-        const tag = `DIE_${String(hoveredLetter.idx + 1).padStart(2, '0')} [${Math.round(
-          hoveredLetter.x
-        )},${Math.round(hoveredLetter.y)}]`;
-
-        ctx.save();
-        ctx.font = `500 10px 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace`;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        const tw = ctx.measureText(tag).width;
-
-        ctx.fillStyle = '#FFFFFF';
-        ctx.strokeStyle = '#E6E6E2';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(lx - 5, ly - 9, tw + 10, 18, 3);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = accentColor;
-        ctx.fillText(tag, lx, ly);
-        ctx.restore();
-      }
-
-      animId = requestAnimationFrame(render);
-    };
-
-    animId = requestAnimationFrame(render);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      resizeObserver.disconnect();
-      canvas.removeEventListener('pointermove', handlePointerMove);
-      canvas.removeEventListener('pointerleave', handlePointerLeave);
-      canvas.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('pointerup', handlePointerUp);
-    };
-  }, [
-    lines,
-    fontWeight,
-    dashLength,
-    dashGap,
-    specks,
-    reach,
-    softness,
-    strokeWidth,
-    bounce,
-    accentColor,
-    color,
-    clickKick,
-    labels,
-    selection,
-    draggable,
-    sweep,
-  ]);
-
-  return (
-    <div
-      ref={containerRef}
-      className="relative w-full select-none"
-      aria-label={lines.join(' ')}
-    >
-      <canvas
-        ref={canvasRef}
-        className="block w-full cursor-grab active:cursor-grabbing"
-        style={{ touchAction: 'pan-y' }}
-      />
-      <div className="mt-1 flex items-center justify-center gap-2 text-[11.5px] tracking-wide text-[#838992] font-mono">
-        <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#D94841]" />
-        <span>INTERACTIVE TYPE — HOVER, CLICK OR DRAG LETTERS</span>
+  <div class="ssa-quiz-shell">
+    <!-- Header -->
+    <div class="ssa-quiz-topbar">
+      <div class="ssa-brand-mark">
+        <span><span class="brand-ssa">SSA</span><span class="brand-co">CO</span></span>
+        <span class="ssa-brand-sep">/</span>
+        <span class="ssa-brand-sub">Learning Lab</span>
       </div>
+      <span class="ssa-quiz-meta">8 questions</span>
     </div>
-  );
-}
 
-// ============================================================================
-// COMPONENT 2: INTERACTIVE TEXTLOOP WAVE RIBBON BUTTON
-// ============================================================================
+    <!-- STEP 0: INTRO -->
+    <div class="ssa-step step-0">
+      <div class="ssa-start-layout">
+        <div>
+          <h2 class="ssa-start-title">Find your semiconductor career track</h2>
+          <p class="ssa-start-desc">
+            Answer eight questions about how you like to work and solve problems. We will rank the four main industry tracks based on your answers and point you to matching Silicon Stories.
+          </p>
+          <label class="ssa-btn-primary" for="qz-step-1">Start quiz &rarr;</label>
+        </div>
 
-function TextLoopButton({
-  text = 'START QUIZ ✦ FIND YOUR TRACK ✦ ',
-  onClick,
-  ribbonColor = '#D94841',
-  hoverRibbonColor = '#16181A',
-  ribbonWidth = 74,
-  speed = 85,
-  pauseOnHover = true,
-}) {
-  const [hovered, setHovered] = useState(false);
-  const textPathRef = useRef(null);
-  const offsetRef = useRef(0);
-  const speedRef = useRef(speed);
-
-  useEffect(() => {
-    speedRef.current = hovered && pauseOnHover ? 0 : speed;
-  }, [hovered, pauseOnHover, speed]);
-
-  useEffect(() => {
-    let animId;
-    let lastTime = performance.now();
-
-    const tick = (now) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-
-      if (textPathRef.current) {
-        offsetRef.current -= speedRef.current * dt * 0.048;
-        if (offsetRef.current <= -50) {
-          offsetRef.current += 50;
-        }
-        textPathRef.current.setAttribute('startOffset', `${offsetRef.current}%`);
-      }
-      animId = requestAnimationFrame(tick);
-    };
-
-    animId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(animId);
-  }, []);
-
-  // Repeat string enough times for seamless infinite wave loop
-  const loopedText = useMemo(() => Array(10).fill(text).join(''), [text]);
-
-  // Smooth sine-like wave path spanning a wide 960x180 viewBox
-  const wavePathD =
-    'M -120 96 C 60 22, 220 170, 400 96 C 580 22, 740 170, 920 96 C 1020 56, 1100 120, 1180 96';
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={() => setHovered(false)}
-      aria-label="Start quiz"
-      className="group relative w-full max-w-[780px] mx-auto block cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D94841] focus-visible:ring-offset-4 rounded-2xl transition-transform duration-300 ease-out hover:scale-[1.018] active:scale-[0.99]"
-    >
-      <svg
-        viewBox="0 0 960 190"
-        className="w-full h-auto overflow-visible drop-shadow-[0_10px_24px_rgba(217,72,65,0.16)] group-hover:drop-shadow-[0_14px_30px_rgba(22,24,26,0.20)] transition-all duration-300"
-      >
-        <defs>
-          <path id="ssaco-wave-ribbon-path" d={wavePathD} />
-          <clipPath id="ssaco-ribbon-clip">
-            <rect x="16" y="0" width="928" height="190" rx="20" />
-          </clipPath>
-        </defs>
-
-        <g clipPath="url(#ssaco-ribbon-clip)">
-          {/* Subtle back shadow stroke */}
-          <path
-            d={wavePathD}
-            fill="none"
-            stroke={hovered ? hoverRibbonColor : ribbonColor}
-            strokeWidth={ribbonWidth}
-            strokeLinecap="round"
-            style={{ transition: 'stroke 260ms ease' }}
-          />
-
-          {/* Fine inner architectural dashed border along the ribbon */}
-          <path
-            d={wavePathD}
-            fill="none"
-            stroke="rgba(255,255,255,0.22)"
-            strokeWidth={ribbonWidth - 14}
-            strokeDasharray="6 6"
-            strokeLinecap="round"
-            opacity="0.35"
-          />
-
-          {/* Solid inner fill to keep text razor-crisp */}
-          <path
-            d={wavePathD}
-            fill="none"
-            stroke={hovered ? hoverRibbonColor : ribbonColor}
-            strokeWidth={ribbonWidth - 16}
-            strokeLinecap="round"
-            style={{ transition: 'stroke 260ms ease' }}
-          />
-
-          {/* Continuously looping uppercase bold text */}
-          <text
-            fill="#FFFFFF"
-            fontSize="30"
-            fontWeight="800"
-            letterSpacing="3"
-            dominantBaseline="central"
-            style={{
-              fontFamily: "'Inter', -apple-system, sans-serif",
-              textTransform: 'uppercase',
-            }}
-          >
-            <textPath
-              ref={textPathRef}
-              href="#ssaco-wave-ribbon-path"
-              startOffset="0%"
-            >
-              {loopedText}
-            </textPath>
-          </text>
-        </g>
-      </svg>
-
-      <div className="mt-2 inline-flex items-center gap-2 text-[13px] font-medium text-[#555B64] group-hover:text-[#D94841] transition-colors">
-        <span>Click the ribbon to begin</span>
-        <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-      </div>
-    </button>
-  );
-}
-
-// ============================================================================
-// COMPONENT 3: SILICON WAFER SVG (Authentic Centerpiece inside CircularText)
-// ============================================================================
-
-function SiliconWaferSVG({ angle = 0, isHovered = false }) {
-  return (
-    <svg
-      viewBox="0 0 200 200"
-      className="w-full h-full drop-shadow-[0_10px_22px_rgba(22,24,26,0.14)]"
-      aria-label="Monocrystalline Silicon Wafer"
-    >
-      <defs>
-        {/* Monocrystalline silicon iridescent metallic sheen */}
-        <linearGradient
-          id="waferBaseGrad"
-          x1="15%"
-          y1="10%"
-          x2="85%"
-          y2="90%"
-          gradientTransform={`rotate(${(angle * 0.35) % 360}, 0.5, 0.5)`}
-        >
-          <stop offset="0%" stopColor="#F1F5F9" />
-          <stop offset="26%" stopColor="#CBD5E1" />
-          <stop offset="50%" stopColor="#94A3B8" />
-          <stop offset="74%" stopColor="#E2E8F0" />
-          <stop offset="100%" stopColor="#64748B" />
-        </linearGradient>
-
-        {/* Subtle iridescent rainbow/prismatic glint across silicon surface */}
-        <linearGradient
-          id="waferSheenGrad"
-          x1="0%"
-          y1="0%"
-          x2="100%"
-          y2="100%"
-          gradientTransform={`rotate(${isHovered ? 42 : 18}, 0.5, 0.5)`}
-        >
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.65" />
-          <stop offset="30%" stopColor="#D94841" stopOpacity="0.10" />
-          <stop offset="52%" stopColor="#38BDF8" stopOpacity="0.14" />
-          <stop offset="75%" stopColor="#FFFFFF" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#0F172A" stopOpacity="0.16" />
-        </linearGradient>
-
-        {/* Micro-die etched grid pattern */}
-        <pattern
-          id="waferDieGrid"
-          width="14"
-          height="14"
-          patternUnits="userSpaceOnUse"
-        >
-          <rect
-            x="1"
-            y="1"
-            width="12"
-            height="12"
-            rx="0.8"
-            fill="rgba(255,255,255,0.16)"
-            stroke="rgba(22,24,26,0.22)"
-            strokeWidth="0.65"
-          />
-          <rect
-            x="3"
-            y="3"
-            width="4"
-            height="3"
-            fill="rgba(22,24,26,0.08)"
-          />
-          <line
-            x1="3"
-            y1="9"
-            x2="11"
-            y2="9"
-            stroke="rgba(22,24,26,0.14)"
-            strokeWidth="0.5"
-          />
-        </pattern>
-
-        {/* Authentic circular wafer contour with bottom primary flat */}
-        <clipPath id="waferContourClip">
-          <path d="M 100 10 A 90 90 0 1 1 60 180.6 L 140 180.6 A 90 90 0 0 1 100 10 Z" />
-        </clipPath>
-      </defs>
-
-      {/* Outer bevel ring with bottom flat */}
-      <path
-        d="M 100 10 A 90 90 0 1 1 60 180.6 L 140 180.6 A 90 90 0 0 1 100 10 Z"
-        fill="url(#waferBaseGrad)"
-        stroke="#475569"
-        strokeWidth="2"
-      />
-
-      {/* Clipped interior dies & specular reflections */}
-      <g clipPath="url(#waferContourClip)">
-        {/* Etched micro-dies */}
-        <rect x="10" y="10" width="180" height="180" fill="url(#waferDieGrid)" />
-
-        {/* Subtle highlighted test dies (including SSACO crimson accent die) */}
-        <rect
-          x="85"
-          y="85"
-          width="12"
-          height="12"
-          rx="0.8"
-          fill="#D94841"
-          fillOpacity="0.88"
-        />
-        <rect
-          x="99"
-          y="71"
-          width="12"
-          height="12"
-          rx="0.8"
-          fill="#FFFFFF"
-          fillOpacity="0.55"
-        />
-        <rect
-          x="71"
-          y="99"
-          width="12"
-          height="12"
-          rx="0.8"
-          fill="#16181A"
-          fillOpacity="0.18"
-        />
-        <rect
-          x="113"
-          y="99"
-          width="12"
-          height="12"
-          rx="0.8"
-          fill="#D94841"
-          fillOpacity="0.35"
-        />
-
-        {/* Iridescent sheen overlay */}
-        <rect x="10" y="10" width="180" height="180" fill="url(#waferSheenGrad)" />
-
-        {/* Diagonal metallic specular glint */}
-        <path
-          d="M 15 65 L 135 -15 L 165 15 L 45 95 Z"
-          fill="#FFFFFF"
-          opacity={isHovered ? '0.32' : '0.20'}
-          style={{ transition: 'opacity 300ms ease' }}
-        />
-
-        {/* Inner exclusion zone hairline */}
-        <circle
-          cx="100"
-          cy="100"
-          r="84"
-          fill="none"
-          stroke="rgba(255,255,255,0.45)"
-          strokeWidth="1"
-          strokeDasharray="3 3"
-        />
-      </g>
-
-      {/* Center alignment crosshair */}
-      <circle
-        cx="100"
-        cy="100"
-        r="3"
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth="1"
-        opacity="0.85"
-      />
-    </svg>
-  );
-}
-
-// ============================================================================
-// COMPONENT 4: INTERACTIVE CIRCULARTEXT + WAFER RING
-// ============================================================================
-
-function CircularTextWafer({
-  text = 'CHIP DESIGN ✦ FAB TOOLS ✦ REAL PRODUCTS ✦ PHYSICS ✦ ',
-  spinDuration = 20,
-  hoverTilt = 20,
-}) {
-  const containerRef = useRef(null);
-  const [rotation, setRotation] = useState(0);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
-  const [isHovered, setIsHovered] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-
-  const physicsRef = useRef({
-    angle: 0,
-    velocity: 0,
-    dragging: false,
-    lastPointerAngle: 0,
-    hovered: false,
-  });
-
-  useEffect(() => {
-    physicsRef.current.hovered = isHovered;
-  }, [isHovered]);
-
-  // Continuous clockwise spin + hover speedup + drag inertia
-  useEffect(() => {
-    let animId;
-    let lastTime = performance.now();
-
-    const baseDegPerSec = 360 / spinDuration;
-
-    const loop = (now) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-      const p = physicsRef.current;
-
-      if (!p.dragging) {
-        const targetSpeed = p.hovered ? baseDegPerSec * 2.8 : baseDegPerSec;
-        // Blend user fling velocity smoothly back toward steady clockwise spin
-        p.velocity += (targetSpeed - p.velocity) * 0.06;
-        p.angle = (p.angle + p.velocity * dt) % 360;
-        setRotation(p.angle);
-      }
-
-      animId = requestAnimationFrame(loop);
-    };
-
-    animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
-  }, [spinDuration]);
-
-  const getPointerAngle = (clientX, clientY) => {
-    const rect = containerRef.current.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
-  };
-
-  const handlePointerDown = (e) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    physicsRef.current.dragging = true;
-    physicsRef.current.lastPointerAngle = getPointerAngle(e.clientX, e.clientY);
-    physicsRef.current.velocity = 0;
-    setIsDragging(true);
-  };
-
-  const handlePointerMove = (e) => {
-    const rect = containerRef.current.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-
-    // 3D perspective tilt toward cursor
-    setTilt({
-      rx: -ny * hoverTilt,
-      ry: nx * hoverTilt,
-    });
-
-    if (physicsRef.current.dragging) {
-      const currentAngle = getPointerAngle(e.clientX, e.clientY);
-      let delta = currentAngle - physicsRef.current.lastPointerAngle;
-      if (delta > 180) delta -= 360;
-      if (delta < -180) delta += 360;
-
-      physicsRef.current.angle = (physicsRef.current.angle + delta) % 360;
-      physicsRef.current.velocity = delta * 35; // inertia on release
-      physicsRef.current.lastPointerAngle = currentAngle;
-      setRotation(physicsRef.current.angle);
-    }
-  };
-
-  const handlePointerUp = () => {
-    physicsRef.current.dragging = false;
-    setIsDragging(false);
-  };
-
-  const handlePointerLeave = () => {
-    setIsHovered(false);
-    setTilt({ rx: 0, ry: 0 });
-    physicsRef.current.dragging = false;
-    setIsDragging(false);
-  };
-
-  const chars = useMemo(() => text.split(''), [text]);
-
-  return (
-    <div className="flex flex-col items-center justify-center select-none">
-      <div
-        ref={containerRef}
-        onPointerEnter={() => setIsHovered(true)}
-        onPointerLeave={handlePointerLeave}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        style={{
-          perspective: '900px',
-          touchAction: 'none',
-        }}
-        className={`relative w-[260px] h-[260px] sm:w-[310px] sm:h-[310px] xl:w-[336px] xl:h-[336px] flex items-center justify-center ${
-          isDragging ? 'cursor-grabbing' : 'cursor-grab'
-        }`}
-      >
-        {/* 3D Tilt Wrapper */}
-        <div
-          className="relative w-full h-full flex items-center justify-center"
-          style={{
-            transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-            transition: isDragging
-              ? 'transform 40ms linear'
-              : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
-            transformStyle: 'preserve-3d',
-          }}
-        >
-          {/* Subtle architectural outer hairline circle */}
-          <div className="absolute inset-2 rounded-full border border-dashed border-[#E6E6E2] pointer-events-none" />
-
-          {/* Rotating Circular Text Ring */}
-          <div
-            className="absolute inset-0 will-change-transform"
-            style={{ transform: `rotate(${rotation}deg)` }}
-          >
-            {chars.map((char, i) => {
-              const deg = (360 / chars.length) * i;
-              const isStar = char === '✦';
-              return (
-                <span
-                  key={`${i}-${char}`}
-                  className={`absolute left-1/2 top-0 font-extrabold uppercase pointer-events-none ${
-                    isStar ? 'text-[#D94841]' : 'text-[#16181A]'
-                  }`}
-                  style={{
-                    height: '50%',
-                    transformOrigin: '0 100%',
-                    transform: `translateX(-50%) rotate(${deg}deg)`,
-                    fontSize: 'clamp(13px, 1.35vw, 17px)',
-                    letterSpacing: '0.02em',
-                    paddingTop: '12px',
-                  }}
-                >
-                  {char}
-                </span>
-              );
-            })}
-          </div>
-
-          {/* Center Silicon Wafer (counter-rotates subtly for tactile depth) */}
-          <div
-            className="relative z-10 w-[132px] h-[132px] sm:w-[154px] sm:h-[154px] xl:w-[164px] xl:h-[164px] pointer-events-none transition-transform duration-300"
-            style={{
-              transform: `rotate(${-rotation * 0.25}deg) scale(${
-                isHovered ? 1.05 : 1
-              })`,
-            }}
-          >
-            <SiliconWaferSVG angle={rotation} isHovered={isHovered} />
-          </div>
+        <div class="ssa-tracks-preview">
+          <div class="ssa-tracks-heading">Tracks covered</div>
+          <ul class="ssa-tracks-ul">
+            <li>
+              <div class="ssa-tracks-name">Chip Design &amp; Architecture</div>
+              <div class="ssa-tracks-sub">RTL, physical layout, and verification</div>
+            </li>
+            <li>
+              <div class="ssa-tracks-name">Fab, Packaging &amp; Hardware</div>
+              <div class="ssa-tracks-sub">Equipment, yield, and cleanroom process</div>
+            </li>
+            <li>
+              <div class="ssa-tracks-name">Applications &amp; Technical Sales</div>
+              <div class="ssa-tracks-sub">Customer boards, FAE, and product strategy</div>
+            </li>
+            <li>
+              <div class="ssa-tracks-name">Research &amp; Materials</div>
+              <div class="ssa-tracks-sub">Device physics, photonics, and new substrates</div>
+            </li>
+          </ul>
         </div>
       </div>
+    </div>
 
-      {/* Subtle interactive hint */}
-      <div className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#838992]">
-        <Move className="w-3.5 h-3.5 text-[#D94841]" />
-        <span>Drag or hover wafer</span>
+    <!-- QUESTION 1 -->
+    <div class="ssa-step step-1">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>1 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:12.5%;"></div></div>
+
+        <h3 class="ssa-q-title">Which kind of work sounds most interesting right now?</h3>
+
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q1-design">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Designing circuits and chip layouts</span>
+              <span class="ssa-opt-sub">Digital or analog architecture and verifying how a chip computes.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q1-fab">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Running factory tools and physical hardware</span>
+              <span class="ssa-opt-sub">Keeping cleanroom machines and wafer production lines running.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q1-biz">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Working with customers on real products</span>
+              <span class="ssa-opt-sub">Matching chips to devices and guiding technical decisions.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q1-res">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Researching physics and new materials</span>
+              <span class="ssa-opt-sub">Next-generation transistors, photonics, or quantum hardware.</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-0">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-2">Next &rarr;</label>
+        </div>
       </div>
     </div>
-  );
-}
 
-// ============================================================================
-// MAIN APPLICATION COMPONENT
-// ============================================================================
+    <!-- QUESTION 2 -->
+    <div class="ssa-step step-2">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>2 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:25%;"></div></div>
 
-export default function App() {
-  // step: 0 = Intro Hero, 1..8 = Questions, 9 = Results
-  const [step, setStep] = useState(0);
-  // answers: { q1: 'q1-design', ... }
-  const [answers, setAnswers] = useState({});
+        <h3 class="ssa-q-title">Where do you do your best work?</h3>
 
-  // Select option for a question
-  const handleSelectOption = useCallback((questionId, optionId) => {
-    setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
-  }, []);
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q2-desk">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">At a desk with dual monitors and EDA tools</span>
+              <span class="ssa-opt-sub">Quiet, focused simulation and layout work.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q2-cleanroom">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">On a fab floor or inside a cleanroom</span>
+              <span class="ssa-opt-sub">On your feet around robotics and wafer processing tools.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q2-client">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">In customer meetings and product demos</span>
+              <span class="ssa-opt-sub">Splitting time between engineering teams and external partners.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q2-lab">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">In an R&amp;D or characterization lab</span>
+              <span class="ssa-opt-sub">Working with probe stations, scopes, and early prototypes.</span>
+            </span>
+          </label>
+        </div>
 
-  // Reset quiz back to intro
-  const handleRetake = useCallback(() => {
-    setAnswers({});
-    setStep(0);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-1">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-3">Next &rarr;</label>
+        </div>
+      </div>
+    </div>
 
-  const goToStep = useCallback((nextStep) => {
-    setStep(nextStep);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+    <!-- QUESTION 3 -->
+    <div class="ssa-step step-3">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>3 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:37.5%;"></div></div>
 
-  // Compute ranked tracks for the Results Screen
-  const { rankedTracks, totalAnswered, topScore } = useMemo(() => {
-    const scores = { design: 0, fab: 0, biz: 0, res: 0 };
-    let answeredCount = 0;
+        <h3 class="ssa-q-title">What do you prefer spending most of your time on?</h3>
 
-    QUESTIONS.forEach((q) => {
-      const selectedOptId = answers[q.id];
-      if (selectedOptId) {
-        const opt = q.options.find((o) => o.id === selectedOptId);
-        if (opt) {
-          scores[opt.track] += 1;
-          answeredCount += 1;
-        }
-      }
-    });
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q3-sw">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Code, logic, and digital simulation</span>
+              <span class="ssa-opt-sub">Verilog, Python scripts, and timing verification.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q3-hw">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Physical equipment and test benches</span>
+              <span class="ssa-opt-sub">Calibrating chambers and fixing mechanical or electrical faults.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q3-both">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">System boards and product integration</span>
+              <span class="ssa-opt-sub">Getting chips working inside cars, phones, or medical devices.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q3-phys">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Materials and semiconductor physics</span>
+              <span class="ssa-opt-sub">How electrons, light, and chemistry behave at the nanoscale.</span>
+            </span>
+          </label>
+        </div>
 
-    const ranked = Object.keys(TRACK_DATA)
-      .map((key) => ({
-        ...TRACK_DATA[key],
-        score: scores[key],
-      }))
-      .filter((t) => t.score > 0)
-      .sort((a, b) => b.score - a.score);
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-2">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-4">Next &rarr;</label>
+        </div>
+      </div>
+    </div>
 
-    const maxScore = ranked.length > 0 ? ranked[0].score : 0;
-    return { rankedTracks: ranked, totalAnswered: answeredCount, topScore: maxScore };
-  }, [answers]);
+    <!-- QUESTION 4 -->
+    <div class="ssa-step step-4">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>4 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:50%;"></div></div>
 
-  // Topbar status text
-  const statusLabel =
-    step === 0
-      ? '8 questions'
-      : step >= 1 && step <= 8
-      ? `Question ${step} of 8`
-      : 'Results';
+        <h3 class="ssa-q-title">How much customer-facing communication do you want in your week?</h3>
 
-  const currentQuestion = step >= 1 && step <= 8 ? QUESTIONS[step - 1] : null;
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q4-love">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">A lot. I like talking to customers and pitching solutions.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q4-team">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Mostly internal collaboration with technicians, engineers, and vendors.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q4-deep">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Minimal meetings so I can stay in deep technical focus.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q4-mentor">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Writing technical papers, data reports, and presenting lab findings.</span>
+            </span>
+          </label>
+        </div>
 
-  return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#16181A] antialiased selection:bg-[#D94841]/15 selection:text-[#16181A] flex flex-col">
-      {/* Load Newsreader, Inter & JetBrains Mono */}
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap');
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-3">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-5">Next &rarr;</label>
+        </div>
+      </div>
+    </div>
 
-        .font-serif-editorial {
-          font-family: 'Newsreader', Georgia, serif;
-        }
-        .font-sans-ui {
-          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        }
-        .font-mono-tech {
-          font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-        }
-        @keyframes ssaStepEnter {
-          from { opacity: 0; transform: translateY(8px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        .ssa-animate-enter {
-          animation: ssaStepEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-      `}</style>
+    <!-- QUESTION 5 -->
+    <div class="ssa-step step-5">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>5 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:62.5%;"></div></div>
 
-      {/* Main Centered Container */}
-      <div className="font-sans-ui w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-5 sm:py-8 flex-1 flex flex-col">
-        <div className="bg-white border border-[#E6E6E2] rounded-xl px-5 sm:px-10 lg:px-14 pb-10 sm:pb-14 flex-1 flex flex-col shadow-[0_1px_3px_rgba(22,24,26,0.03)]">
-          {/* ==============================================================
-              PERSISTENT MINIMAL TOPBAR
-          =============================================================== */}
-          <header className="py-5 border-b border-[#E6E6E2] flex items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={() => goToStep(0)}
-              className="inline-flex items-center gap-2 text-[14px] font-semibold tracking-[0.02em] cursor-pointer focus:outline-none group"
-            >
-              <span>
-                <span className="text-[#D94841]">SSA</span>
-                <span className="text-[#16181A]">CO</span>
-              </span>
-              <span className="text-[#CCCCCC] font-normal">/</span>
-              <span className="text-[#555B64] font-normal group-hover:text-[#16181A] transition-colors">
-                Learning Lab
-              </span>
-            </button>
+        <h3 class="ssa-q-title">When something breaks on a project, what do you check first?</h3>
 
-            <div className="flex items-center gap-3">
-              <span className="font-mono-tech text-[12.5px] text-[#838992]">
-                {statusLabel}
-              </span>
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q5-debug">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Waveforms, timing diagrams, and simulation logs</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q5-fix">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Physical sensors, power rails, and hardware connections</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q5-tradeoff">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Schedule, cost trade-offs, and practical workarounds with the team</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q5-test">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Controlled lab experiments to isolate the underlying physics</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-4">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-6">Next &rarr;</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION 6 -->
+    <div class="ssa-step step-6">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>6 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:75%;"></div></div>
+
+        <h3 class="ssa-q-title">Which coursework feels most natural to you?</h3>
+
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q6-cs">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Computer science, digital logic, and electronics</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q6-mech">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Mechanical systems, controls, and manufacturing labs</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q6-econ">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Engineering paired with economics, supply chain, or product management</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q6-chem">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Physics, chemistry, and materials science</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-5">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-7">Next &rarr;</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION 7 -->
+    <div class="ssa-step step-7">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>7 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:87.5%;"></div></div>
+
+        <h3 class="ssa-q-title">Which part of a modern chip would you want to understand deeply?</h3>
+
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q7-cpu">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">How processor cores, memory, and low-power circuits are floorplanned</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q7-wafer">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">How EUV lithography, etching, and packaging work at scale</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q7-launch">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">How chipmakers partner with car and device brands to ship products</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q7-quantum">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">What comes next: silicon photonics, GaN/SiC, or quantum hardware</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-6">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-8">Next &rarr;</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION 8 -->
+    <div class="ssa-step step-8">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>8 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:100%;"></div></div>
+
+        <h3 class="ssa-q-title">What kind of outcome would feel most rewarding in your career?</h3>
+
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q8-arch">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Seeing a circuit you designed taped out into millions of devices</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q8-ops">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Turning raw silicon wafers into high-yield physical chips</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q8-bridge">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Helping hardware teams pick and integrate the right silicon</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q8-breakthrough">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Discovering device or material breakthroughs for future computing</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-7">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-res">See results &rarr;</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div class="ssa-step step-res">
+      <div class="ssa-res-intro">
+        <h3>Your ranked career tracks</h3>
+        <p>Sorted from highest to lowest based on your eight answers.</p>
+      </div>
+
+      <div class="ssa-res-fallback">
+        <div style="font-weight:600;font-size:15px;margin-bottom:6px;">No answers selected yet.</div>
+        <p style="font-size:13.5px;color:#555B64;margin:0 0 16px;">Answer at least one question to see your ranked tracks.</p>
+        <label class="ssa-btn-primary" for="qz-step-1">Go to Question 1 &rarr;</label>
+      </div>
+
+      <div class="ssa-res-tracks">
+        <!-- TRACK A: DESIGN -->
+        <div class="ssa-res-track res-track-design">
+          <div class="ssa-track-head">
+            <div>
+              <h4 class="ssa-track-title">Chip Design &amp; Architecture</h4>
+              <p class="ssa-track-desc">Strong fit if you like structured logic, circuit layout, and deep focus work.</p>
             </div>
-          </header>
-
-          {/* ==============================================================
-              STEP 0: INTERACTIVE HERO LANDING SCREEN
-          =============================================================== */}
-          {step === 0 && (
-            <main
-              key="step-0"
-              className="ssa-animate-enter flex-1 flex flex-col items-center justify-center text-center py-8 sm:py-12 lg:py-14"
-            >
-              {/* 1) Interactive TechText Heading */}
-              <div className="w-full max-w-[1120px] mb-6 sm:mb-8">
-                <TechText
-                  lines={['Find Your', 'Semiconductor', 'Career Track']}
-                  fontWeight={600}
-                  dashLength={4}
-                  dashGap={2}
-                  specks={15}
-                  reach={200}
-                  softness={0.7}
-                  strokeWidth={1.5}
-                  bounce={0.4}
-                  accentColor="#D94841"
-                  color="#16181A"
-                  clickKick
-                  labels
-                  selection
-                  draggable
-                  sweep
-                />
+            <div class="ssa-score-box">
+              <div class="ssa-score-text score-d"></div>
+              <div class="ssa-score-bar"><div class="ssa-score-fill fill-d"></div></div>
+            </div>
+          </div>
+          <div class="ssa-career-list">
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Physical Design Engineer</div>
+                <div class="ssa-career-why">Turns logical chip blueprints into the exact geometric transistor floorplan for manufacturing.</div>
               </div>
-
-              {/* 2) Concise Centered Description */}
-              <p className="text-[16.5px] sm:text-[18px] text-[#555B64] leading-[1.68] max-w-[650px] mx-auto mb-9 sm:mb-11">
-                Answer eight questions about how you like to work and solve
-                problems. We will rank the four main industry tracks based on
-                your answers and point you to matching Silicon Stories.
-              </p>
-
-              {/* 3) Interactive TextLoop Wave Ribbon Button */}
-              <div className="w-full">
-                <TextLoopButton
-                  text="START QUIZ ✦ FIND YOUR TRACK ✦ "
-                  onClick={() => goToStep(1)}
-                  ribbonColor="#D94841"
-                  hoverRibbonColor="#16181A"
-                  ribbonWidth={76}
-                  speed={85}
-                  pauseOnHover
-                />
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">RTL / Digital Design Engineer</div>
+                <div class="ssa-career-why">Writes Verilog and SystemVerilog defining how processors and accelerators compute.</div>
               </div>
-            </main>
-          )}
-
-          {/* ==============================================================
-              STEPS 1 TO 8: INTERACTIVE QUIZ SCREENS (2-COLUMN LAYOUT)
-          =============================================================== */}
-          {currentQuestion && (
-            <main
-              key={currentQuestion.id}
-              className="ssa-animate-enter flex-1 flex flex-col justify-center py-8 sm:py-12"
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_0.85fr] gap-12 xl:gap-20 items-center">
-                {/* LEFT COLUMN: QUESTION, OPTIONS & NAVIGATION */}
-                <div className="w-full max-w-[760px]">
-                  {/* Progress Indicator */}
-                  <div className="flex items-center justify-between text-[13px] font-medium text-[#838992] mb-2.5">
-                    <span className="font-mono-tech">
-                      {step} / {QUESTIONS.length}
-                    </span>
-                    <span className="text-[12px]">
-                      {answers[currentQuestion.id] ? 'Selected' : 'Choose one'}
-                    </span>
-                  </div>
-                  <div className="w-full h-[3px] bg-[#E6E6E2] rounded-full overflow-hidden mb-8">
-                    <div
-                      className="h-full bg-[#16181A] transition-all duration-400 ease-out"
-                      style={{ width: `${(step / QUESTIONS.length) * 100}%` }}
-                    />
-                  </div>
-
-                  {/* Question Heading */}
-                  <h2 className="font-serif-editorial text-[28px] sm:text-[34px] font-semibold text-[#16181A] leading-[1.24] tracking-[-0.015em] mb-7">
-                    {currentQuestion.title}
-                  </h2>
-
-                  {/* Clean Hairline Option Rows */}
-                  <div
-                    role="radiogroup"
-                    aria-label={currentQuestion.title}
-                    className="border-t border-b border-[#E6E6E2] divide-y divide-[#E6E6E2] mb-9"
-                  >
-                    {currentQuestion.options.map((opt) => {
-                      const isSelected = answers[currentQuestion.id] === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={isSelected}
-                          onClick={() =>
-                            handleSelectOption(currentQuestion.id, opt.id)
-                          }
-                          className={`w-full text-left flex items-start gap-4 px-4 py-5 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D94841] ${
-                            isSelected
-                              ? 'bg-[#F7F7F4]'
-                              : 'bg-white hover:bg-[#F7F7F4]/70'
-                          }`}
-                        >
-                          {/* Animated Radio Dot */}
-                          <span
-                            className={`mt-1 w-[18px] h-[18px] rounded-full shrink-0 border-[1.5px] flex items-center justify-center transition-all duration-150 ${
-                              isSelected
-                                ? 'border-[#D94841] bg-[#D94841]'
-                                : 'border-[#C6C9CE] bg-white'
-                            }`}
-                          >
-                            <span
-                              className={`w-[6px] h-[6px] rounded-full bg-white transition-transform duration-150 ${
-                                isSelected ? 'scale-100' : 'scale-0'
-                              }`}
-                            />
-                          </span>
-
-                          {/* Option Text */}
-                          <span className="flex flex-col gap-1">
-                            <span className="text-[15.5px] sm:text-[16px] font-medium text-[#16181A] leading-[1.4]">
-                              {opt.main}
-                            </span>
-                            {opt.sub && (
-                              <span className="text-[13.5px] text-[#555B64] leading-[1.48]">
-                                {opt.sub}
-                              </span>
-                            )}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Navigation Row */}
-                  <div className="flex items-center justify-between gap-4">
-                    <button
-                      type="button"
-                      onClick={() => goToStep(step - 1)}
-                      className="inline-flex items-center gap-2 text-[14px] font-medium text-[#555B64] bg-transparent border border-[#E6E6E2] hover:border-[#16181A] hover:text-[#16181A] rounded-md px-4 py-2.5 cursor-pointer transition-colors"
-                    >
-                      <ArrowLeft className="w-4 h-4" />
-                      <span>Back</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => goToStep(step === 8 ? 9 : step + 1)}
-                      className="inline-flex items-center gap-2 text-[14.5px] font-medium text-white bg-[#16181A] hover:bg-[#2E3238] border border-[#16181A] rounded-md px-6 py-2.5 cursor-pointer transition-colors"
-                    >
-                      <span>{step === 8 ? 'See results' : 'Next'}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* RIGHT COLUMN: INTERACTIVE CIRCULARTEXT + SILICON WAFER */}
-                <div className="flex flex-col items-center justify-center py-4 lg:py-0">
-                  <CircularTextWafer
-                    text={currentQuestion.circularText}
-                    spinDuration={20}
-                    hoverTilt={20}
-                  />
-                </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Verification / FPGA Engineer</div>
+                <div class="ssa-career-why">Tests billion-transistor designs in simulation and on FPGAs before tape-out.</div>
               </div>
-            </main>
-          )}
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+          </div>
+        </div>
 
-          {/* ==============================================================
-              STEP 9: RESULTS SCREEN
-          =============================================================== */}
-          {step === 9 && (
-            <main
-              key="step-res"
-              className="ssa-animate-enter flex-1 py-8 sm:py-12"
-            >
-              <div className="mb-8">
-                <h2 className="font-serif-editorial text-[32px] sm:text-[38px] font-semibold text-[#16181A] tracking-[-0.02em] leading-tight mb-2">
-                  Your ranked career tracks
-                </h2>
-                <p className="text-[15.5px] text-[#555B64]">
-                  Sorted from highest to lowest based on your eight answers.
-                </p>
+        <!-- TRACK B: FAB & MANUFACTURING -->
+        <div class="ssa-res-track res-track-fab">
+          <div class="ssa-track-head">
+            <div>
+              <h4 class="ssa-track-title">Fab, Packaging &amp; Hardware</h4>
+              <p class="ssa-track-desc">Strong fit if you like hands-on troubleshooting, precision tools, and physical silicon.</p>
+            </div>
+            <div class="ssa-score-box">
+              <div class="ssa-score-text score-f"></div>
+              <div class="ssa-score-bar"><div class="ssa-score-fill fill-f"></div></div>
+            </div>
+          </div>
+          <div class="ssa-career-list">
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Equipment Engineer (Noah Willis, TSMC)</div>
+                <div class="ssa-career-why">Maintains, calibrates, and troubleshoots wafer fabrication tools inside the cleanroom.</div>
               </div>
-
-              {/* Zero-answer Fallback */}
-              {totalAnswered === 0 ? (
-                <div className="border border-[#E6E6E2] rounded-lg p-7 bg-[#F7F7F4] mb-8">
-                  <div className="font-semibold text-[16px] text-[#16181A] mb-1.5">
-                    No answers selected yet.
-                  </div>
-                  <p className="text-[14px] text-[#555B64] mb-5">
-                    Answer at least one question to see your ranked tracks.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => goToStep(1)}
-                    className="inline-flex items-center gap-2 text-[14px] font-medium text-white bg-[#16181A] hover:bg-[#2E3238] rounded-md px-5 py-2.5 cursor-pointer transition-colors"
-                  >
-                    <span>Go to Question 1</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-              ) : (
-                /* Ranked Tracks List */
-                <div className="flex flex-col gap-6 mb-10">
-                  {rankedTracks.map((track) => {
-                    const isTop = track.score === topScore;
-                    const pct = (track.score / 8) * 100;
-
-                    return (
-                      <section
-                        key={track.id}
-                        className={`border rounded-lg p-6 sm:p-7 bg-white transition-shadow ${
-                          isTop
-                            ? 'border-[#16181A]/25 shadow-[0_6px_24px_rgba(22,24,26,0.05)]'
-                            : 'border-[#E6E6E2]'
-                        }`}
-                      >
-                        {/* Track Header + Score Bar */}
-                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 mb-5 border-b border-[#E6E6E2]">
-                          <div>
-                            <div className="flex items-center flex-wrap gap-2.5 mb-1.5">
-                              <h3 className="text-[20px] font-semibold text-[#16181A]">
-                                {track.title}
-                              </h3>
-                              {isTop && (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold bg-[#D94841]/10 text-[#D94841]">
-                                  <Sparkles className="w-3 h-3" />
-                                  Top Match
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-[14.5px] text-[#555B64] max-w-[600px] leading-relaxed">
-                              {track.desc}
-                            </p>
-                          </div>
-
-                          <div className="min-w-[164px]">
-                            <div className="font-mono-tech text-[12.5px] font-semibold text-[#16181A] sm:text-right mb-2">
-                              {track.score} / 8 matches
-                            </div>
-                            <div className="w-full h-[6px] bg-[#E6E6E2] rounded-full overflow-hidden">
-                              <div
-                                className="h-full bg-[#D94841] rounded-full transition-all duration-700 ease-out"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* 3 Career Items */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                          {track.careers.map((career) => (
-                            <div
-                              key={career.name}
-                              className="flex flex-col justify-between gap-3 pt-4 md:pt-0 border-t md:border-t-0 border-[#E6E6E2] first:border-t-0 first:pt-0"
-                            >
-                              <div>
-                                <div className="text-[15px] font-semibold text-[#16181A] mb-1.5">
-                                  {career.name}
-                                </div>
-                                <p className="text-[13.5px] text-[#555B64] leading-relaxed">
-                                  {career.why}
-                                </p>
-                              </div>
-                              <div>
-                                <a
-                                  href={career.href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className={`inline-flex items-center gap-1 text-[13.5px] underline underline-offset-4 transition-colors ${
-                                    career.liveStory
-                                      ? 'font-semibold text-[#D94841] hover:text-[#BF3B35]'
-                                      : 'font-medium text-[#16181A] hover:text-[#D94841]'
-                                  }`}
-                                >
-                                  <span>{career.linkText}</span>
-                                  <span aria-hidden="true">&rarr;</span>
-                                </a>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </section>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Bottom Action Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                <button
-                  type="button"
-                  onClick={handleRetake}
-                  className="inline-flex items-center gap-2 text-[14px] font-medium text-[#555B64] bg-transparent border border-[#E6E6E2] hover:border-[#16181A] hover:text-[#16181A] rounded-md px-4 py-2.5 cursor-pointer transition-colors"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  <span>Retake quiz</span>
-                </button>
-
-                <a
-                  href="https://ssaco.org/silicon-stories"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-[14.5px] font-medium text-white bg-[#16181A] hover:bg-[#2E3238] border border-[#16181A] rounded-md px-6 py-2.5 transition-colors"
-                >
-                  <span>Explore all 9 domains</span>
-                  <ArrowRight className="w-4 h-4" />
-                </a>
+              <a class="ssa-career-link live-story" href="https://ssaco.org/silicon-stories#noah-story" target="_blank" rel="noopener">Read Noah&rsquo;s story &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Process &amp; Yield Engineer</div>
+                <div class="ssa-career-why">Tunes lithography, etch, and deposition recipes so each wafer produces more working dies.</div>
               </div>
-            </main>
-          )}
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Packaging &amp; Test Engineer</div>
+                <div class="ssa-career-why">Connects finished dies into 2.5D/3D packages and validates hardware performance.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRACK C: APPLICATIONS & TECHNICAL SALES -->
+        <div class="ssa-res-track res-track-biz">
+          <div class="ssa-track-head">
+            <div>
+              <h4 class="ssa-track-title">Applications &amp; Technical Sales</h4>
+              <p class="ssa-track-desc">Strong fit if you combine engineering knowledge with customer collaboration and product strategy.</p>
+            </div>
+            <div class="ssa-score-box">
+              <div class="ssa-score-text score-b"></div>
+              <div class="ssa-score-bar"><div class="ssa-score-fill fill-b"></div></div>
+            </div>
+          </div>
+          <div class="ssa-career-list">
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Technical Sales Engineer (Sunny, TI)</div>
+                <div class="ssa-career-why">Works with hardware startups and large manufacturers to pick chips and solve system trade-offs.</div>
+              </div>
+              <a class="ssa-career-link live-story" href="https://ssaco.org/silicon-stories#sunny-story" target="_blank" rel="noopener">Read Sunny&rsquo;s story &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Field Applications Engineer (FAE)</div>
+                <div class="ssa-career-why">Reviews customer schematics, builds evaluation boards, and debugs real hardware bring-up.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Product Marketing Engineer</div>
+                <div class="ssa-career-why">Defines what chips a company builds next based on customer needs and market gaps.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRACK D: RESEARCH & MATERIALS -->
+        <div class="ssa-res-track res-track-res">
+          <div class="ssa-track-head">
+            <div>
+              <h4 class="ssa-track-title">Research &amp; Materials</h4>
+              <p class="ssa-track-desc">Strong fit if you want to work on fundamental physics, new materials, and future devices.</p>
+            </div>
+            <div class="ssa-score-box">
+              <div class="ssa-score-text score-r"></div>
+              <div class="ssa-score-bar"><div class="ssa-score-fill fill-r"></div></div>
+            </div>
+          </div>
+          <div class="ssa-career-list">
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Semiconductor Research Engineer</div>
+                <div class="ssa-career-why">Investigates new transistor structures, compute architectures, and advanced lithography.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Device Physics / Materials Engineer</div>
+                <div class="ssa-career-why">Studies electron transport, wide-bandgap materials (GaN/SiC), and nanoscale structures.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Photonics / Quantum Hardware Engineer</div>
+                <div class="ssa-career-why">Builds optical interconnects, MEMS sensors, and cryogenic quantum hardware on silicon.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+          </div>
         </div>
       </div>
+
+      <div class="ssa-nav-row">
+        <label class="ssa-btn-secondary" for="qz-step-0">&#8634; Retake quiz</label>
+        <a class="ssa-btn-primary" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">Explore all 9 domains &rarr;</a>
+      </div>
     </div>
-  );
-}
+  </div>
+</div>
+
+</body>
+</html>
