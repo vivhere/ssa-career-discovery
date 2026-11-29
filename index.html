@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSACO Learning Lab: Semiconductor Career Quiz</title>
+</head>
+<body style="margin:0; padding:24px 16px; background:#FAFAFA;">
+
+<!-- =====================================================================
+  SSACO.ORG SEMICONDUCTOR CAREER QUIZ (COPY FROM <style> TO </div> FOR SQUARESPACE)
+  100% Pure HTML + CSS (Zero JavaScript)
+====================================================================== -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
+
+  .ssa-quiz-wrap {
+    --accent: #D94841;
+    --accent-hover: #BF3B35;
+    --ink: #16181A;
+    --ink-2: #555B64;
+    --ink-3: #838992;
+    --line: #E6E6E2;
+    --bg: #FFFFFF;
+    --bg-soft: #F7F7F4;
+
+    /* Pure CSS 8-Question Score Counters */
+    --d1: 0; --d2: 0; --d3: 0; --d4: 0; --d5: 0; --d6: 0; --d7: 0; --d8: 0;
+    --f1: 0; --f2: 0; --f3: 0; --f4: 0; --f5: 0; --f6: 0; --f7: 0; --f8: 0;
+    --b1: 0; --b2: 0; --b3: 0; --b4: 0; --b5: 0; --b6: 0; --b7: 0; --b8: 0;
+    --r1: 0; --r2: 0; --r3: 0; --r4: 0; --r5: 0; --r6: 0; --r7: 0; --r8: 0;
+
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--ink);
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 12px 0 48px;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .ssa-quiz-wrap * {
+    box-sizing: border-box;
+  }
+
+  /* Tally every question into its track */
+  .ssa-quiz-wrap:has(#q1-design:checked)       { --d1: 1; }
+  .ssa-quiz-wrap:has(#q2-desk:checked)         { --d2: 1; }
+  .ssa-quiz-wrap:has(#q3-sw:checked)           { --d3: 1; }
+  .ssa-quiz-wrap:has(#q4-deep:checked)         { --d4: 1; }
+  .ssa-quiz-wrap:has(#q5-debug:checked)        { --d5: 1; }
+  .ssa-quiz-wrap:has(#q6-cs:checked)           { --d6: 1; }
+  .ssa-quiz-wrap:has(#q7-cpu:checked)          { --d7: 1; }
+  .ssa-quiz-wrap:has(#q8-arch:checked)         { --d8: 1; }
+
+  .ssa-quiz-wrap:has(#q1-fab:checked)          { --f1: 1; }
+  .ssa-quiz-wrap:has(#q2-cleanroom:checked)    { --f2: 1; }
+  .ssa-quiz-wrap:has(#q3-hw:checked)           { --f3: 1; }
+  .ssa-quiz-wrap:has(#q4-team:checked)         { --f4: 1; }
+  .ssa-quiz-wrap:has(#q5-fix:checked)          { --f5: 1; }
+  .ssa-quiz-wrap:has(#q6-mech:checked)         { --f6: 1; }
+  .ssa-quiz-wrap:has(#q7-wafer:checked)        { --f7: 1; }
+  .ssa-quiz-wrap:has(#q8-ops:checked)          { --f8: 1; }
+
+  .ssa-quiz-wrap:has(#q1-biz:checked)          { --b1: 1; }
+  .ssa-quiz-wrap:has(#q2-client:checked)       { --b2: 1; }
+  .ssa-quiz-wrap:has(#q3-both:checked)         { --b3: 1; }
+  .ssa-quiz-wrap:has(#q4-love:checked)         { --b4: 1; }
+  .ssa-quiz-wrap:has(#q5-tradeoff:checked)     { --b5: 1; }
+  .ssa-quiz-wrap:has(#q6-econ:checked)         { --b6: 1; }
+  .ssa-quiz-wrap:has(#q7-launch:checked)       { --b7: 1; }
+  .ssa-quiz-wrap:has(#q8-bridge:checked)       { --b8: 1; }
+
+  .ssa-quiz-wrap:has(#q1-res:checked)          { --r1: 1; }
+  .ssa-quiz-wrap:has(#q2-lab:checked)          { --r2: 1; }
+  .ssa-quiz-wrap:has(#q3-phys:checked)         { --r3: 1; }
+  .ssa-quiz-wrap:has(#q4-mentor:checked)       { --r4: 1; }
+  .ssa-quiz-wrap:has(#q5-test:checked)         { --r5: 1; }
+  .ssa-quiz-wrap:has(#q6-chem:checked)         { --r6: 1; }
+  .ssa-quiz-wrap:has(#q7-quantum:checked)      { --r7: 1; }
+  .ssa-quiz-wrap:has(#q8-breakthrough:checked) { --r8: 1; }
+
+  .ssa-q-radio {
+    display: none !important;
+  }
+
+  .ssa-quiz-shell {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 52px 52px;
+    min-height: 620px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Minimal Header */
+  .ssa-quiz-topbar {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ssa-brand-mark {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ssa-brand-mark .brand-ssa { color: var(--accent); }
+  .ssa-brand-mark .brand-co  { color: var(--ink); }
+  .ssa-brand-sep { color: #CCCCCC; font-weight: 400; }
+  .ssa-brand-sub {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-2);
+    letter-spacing: 0;
+  }
+  .ssa-quiz-meta {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+
+  /* Step Panels */
+  .ssa-step {
+    display: none;
+    padding: 56px 0 36px;
+    flex: 1;
+    animation: ssaFade 0.18s ease;
+  }
+  @keyframes ssaFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  #qz-step-0:checked ~ .ssa-quiz-shell .step-0,
+  #qz-step-1:checked ~ .ssa-quiz-shell .step-1,
+  #qz-step-2:checked ~ .ssa-quiz-shell .step-2,
+  #qz-step-3:checked ~ .ssa-quiz-shell .step-3,
+  #qz-step-4:checked ~ .ssa-quiz-shell .step-4,
+  #qz-step-5:checked ~ .ssa-quiz-shell .step-5,
+  #qz-step-6:checked ~ .ssa-quiz-shell .step-6,
+  #qz-step-7:checked ~ .ssa-quiz-shell .step-7,
+  #qz-step-8:checked ~ .ssa-quiz-shell .step-8,
+  #qz-step-res:checked ~ .ssa-quiz-shell .step-res {
+    display: block;
+  }
+
+  /* =================================================================
+     STEP 0: BALANCED TWO-COLUMN INTRO
+  ================================================================== */
+  .ssa-start-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 64px;
+    align-items: center;
+    padding-top: 12px;
+  }
+  .ssa-start-title {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 46px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-transform: none !important;
+    margin: 0 0 18px;
+  }
+  .ssa-start-desc {
+    font-size: 16.5px;
+    color: var(--ink-2);
+    line-height: 1.65;
+    margin: 0 0 32px;
+    max-width: 520px;
+  }
+
+  .ssa-tracks-preview {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 26px 28px;
+  }
+  .ssa-tracks-heading {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+    margin: 0 0 12px;
+  }
+  .ssa-tracks-ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ssa-tracks-ul li {
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .ssa-tracks-ul li:first-child {
+    border-top: none;
+    padding-top: 2px;
+  }
+  .ssa-tracks-ul li:last-child {
+    padding-bottom: 2px;
+  }
+  .ssa-tracks-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .ssa-tracks-sub {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    margin-top: 2px;
+  }
+
+  /* Buttons */
+  .ssa-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    background: var(--ink);
+    color: #FFFFFF;
+    border: 1px solid var(--ink);
+    border-radius: 6px;
+    padding: 11px 22px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease;
+    user-select: none;
+  }
+  .ssa-btn-primary:hover {
+    background: #2E3238;
+    border-color: #2E3238;
+  }
+
+  .ssa-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    background: transparent;
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 16px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease;
+    user-select: none;
+  }
+  .ssa-btn-secondary:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  /* =================================================================
+     QUESTION SCREENS (CLEAN SINGLE-COLUMN LIST)
+  ================================================================== */
+  .ssa-q-inner {
+    max-width: 780px;
+  }
+  .ssa-progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+  }
+  .ssa-progress-track {
+    width: 100%;
+    height: 2px;
+    background: var(--line);
+    margin-bottom: 28px;
+  }
+  .ssa-progress-fill {
+    height: 100%;
+    background: var(--ink);
+  }
+
+  .ssa-q-title {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    text-transform: none !important;
+    margin: 0 0 24px;
+  }
+
+  /* Clean Row List instead of 2x2 AI cards */
+  .ssa-opt-list {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 28px;
+  }
+  .ssa-opt-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 14px;
+    border-top: 1px solid var(--line);
+    cursor: pointer;
+    transition: background 0.12s ease;
+    user-select: none;
+  }
+  .ssa-opt-row:first-child {
+    border-top: none;
+  }
+  .ssa-opt-row:hover {
+    background: var(--bg-soft);
+  }
+  .ssa-radio-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    border: 1.5px solid #C6C9CE;
+    background: #FFFFFF;
+    flex-shrink: 0;
+    margin-top: 3px;
+    position: relative;
+    transition: border-color 0.15s ease;
+  }
+  .ssa-opt-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ssa-opt-main {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .ssa-opt-sub {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+
+  /* Selected Row State */
+  .ssa-quiz-wrap:has(#q1-design:checked) label[for="q1-design"],
+  .ssa-quiz-wrap:has(#q1-fab:checked) label[for="q1-fab"],
+  .ssa-quiz-wrap:has(#q1-biz:checked) label[for="q1-biz"],
+  .ssa-quiz-wrap:has(#q1-res:checked) label[for="q1-res"],
+  .ssa-quiz-wrap:has(#q2-desk:checked) label[for="q2-desk"],
+  .ssa-quiz-wrap:has(#q2-cleanroom:checked) label[for="q2-cleanroom"],
+  .ssa-quiz-wrap:has(#q2-client:checked) label[for="q2-client"],
+  .ssa-quiz-wrap:has(#q2-lab:checked) label[for="q2-lab"],
+  .ssa-quiz-wrap:has(#q3-sw:checked) label[for="q3-sw"],
+  .ssa-quiz-wrap:has(#q3-hw:checked) label[for="q3-hw"],
+  .ssa-quiz-wrap:has(#q3-both:checked) label[for="q3-both"],
+  .ssa-quiz-wrap:has(#q3-phys:checked) label[for="q3-phys"],
+  .ssa-quiz-wrap:has(#q4-love:checked) label[for="q4-love"],
+  .ssa-quiz-wrap:has(#q4-team:checked) label[for="q4-team"],
+  .ssa-quiz-wrap:has(#q4-deep:checked) label[for="q4-deep"],
+  .ssa-quiz-wrap:has(#q4-mentor:checked) label[for="q4-mentor"],
+  .ssa-quiz-wrap:has(#q5-debug:checked) label[for="q5-debug"],
+  .ssa-quiz-wrap:has(#q5-fix:checked) label[for="q5-fix"],
+  .ssa-quiz-wrap:has(#q5-tradeoff:checked) label[for="q5-tradeoff"],
+  .ssa-quiz-wrap:has(#q5-test:checked) label[for="q5-test"],
+  .ssa-quiz-wrap:has(#q6-cs:checked) label[for="q6-cs"],
+  .ssa-quiz-wrap:has(#q6-mech:checked) label[for="q6-mech"],
+  .ssa-quiz-wrap:has(#q6-econ:checked) label[for="q6-econ"],
+  .ssa-quiz-wrap:has(#q6-chem:checked) label[for="q6-chem"],
+  .ssa-quiz-wrap:has(#q7-cpu:checked) label[for="q7-cpu"],
+  .ssa-quiz-wrap:has(#q7-wafer:checked) label[for="q7-wafer"],
+  .ssa-quiz-wrap:has(#q7-launch:checked) label[for="q7-launch"],
+  .ssa-quiz-wrap:has(#q7-quantum:checked) label[for="q7-quantum"],
+  .ssa-quiz-wrap:has(#q8-arch:checked) label[for="q8-arch"],
+  .ssa-quiz-wrap:has(#q8-ops:checked) label[for="q8-ops"],
+  .ssa-quiz-wrap:has(#q8-bridge:checked) label[for="q8-bridge"],
+  .ssa-quiz-wrap:has(#q8-breakthrough:checked) label[for="q8-breakthrough"] {
+    background: var(--bg-soft);
+  }
+
+  .ssa-quiz-wrap:has(#q1-design:checked) label[for="q1-design"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q1-fab:checked) label[for="q1-fab"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q1-biz:checked) label[for="q1-biz"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q1-res:checked) label[for="q1-res"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q2-desk:checked) label[for="q2-desk"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q2-cleanroom:checked) label[for="q2-cleanroom"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q2-client:checked) label[for="q2-client"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q2-lab:checked) label[for="q2-lab"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q3-sw:checked) label[for="q3-sw"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q3-hw:checked) label[for="q3-hw"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q3-both:checked) label[for="q3-both"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q3-phys:checked) label[for="q3-phys"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q4-love:checked) label[for="q4-love"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q4-team:checked) label[for="q4-team"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q4-deep:checked) label[for="q4-deep"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q4-mentor:checked) label[for="q4-mentor"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q5-debug:checked) label[for="q5-debug"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q5-fix:checked) label[for="q5-fix"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q5-tradeoff:checked) label[for="q5-tradeoff"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q5-test:checked) label[for="q5-test"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q6-cs:checked) label[for="q6-cs"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q6-mech:checked) label[for="q6-mech"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q6-econ:checked) label[for="q6-econ"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q6-chem:checked) label[for="q6-chem"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q7-cpu:checked) label[for="q7-cpu"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q7-wafer:checked) label[for="q7-wafer"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q7-launch:checked) label[for="q7-launch"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q7-quantum:checked) label[for="q7-quantum"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q8-arch:checked) label[for="q8-arch"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q8-ops:checked) label[for="q8-ops"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q8-bridge:checked) label[for="q8-bridge"] .ssa-radio-dot,
+  .ssa-quiz-wrap:has(#q8-breakthrough:checked) label[for="q8-breakthrough"] .ssa-radio-dot {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: inset 0 0 0 3px #FFFFFF;
+  }
+
+  .ssa-nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* =================================================================
+     RESULTS SCREEN (RANKED BY PURE CSS SCORE OUT OF 8)
+  ================================================================== */
+  .ssa-res-intro {
+    margin-bottom: 28px;
+  }
+  .ssa-res-intro h3 {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-transform: none !important;
+    margin: 0 0 6px;
+  }
+  .ssa-res-intro p {
+    font-size: 14.5px;
+    color: var(--ink-2);
+    margin: 0;
+  }
+
+  .ssa-res-fallback {
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 24px;
+    background: var(--bg-soft);
+  }
+  .ssa-quiz-wrap:has(input[name^="q"]:checked) .ssa-res-fallback {
+    display: none;
+  }
+
+  .ssa-res-tracks {
+    --score-d: calc(var(--d1) + var(--d2) + var(--d3) + var(--d4) + var(--d5) + var(--d6) + var(--d7) + var(--d8));
+    --score-f: calc(var(--f1) + var(--f2) + var(--f3) + var(--f4) + var(--f5) + var(--f6) + var(--f7) + var(--f8));
+    --score-b: calc(var(--b1) + var(--b2) + var(--b3) + var(--b4) + var(--b5) + var(--b6) + var(--b7) + var(--b8));
+    --score-r: calc(var(--r1) + var(--r2) + var(--r3) + var(--r4) + var(--r5) + var(--r6) + var(--r7) + var(--r8));
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .ssa-res-track {
+    display: none;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 24px 26px;
+    background: var(--bg);
+  }
+
+  .ssa-quiz-wrap:has(#q1-design:checked, #q2-desk:checked, #q3-sw:checked, #q4-deep:checked, #q5-debug:checked, #q6-cs:checked, #q7-cpu:checked, #q8-arch:checked) .res-track-design {
+    display: block;
+    order: calc(8 - var(--score-d));
+  }
+  .ssa-quiz-wrap:has(#q1-fab:checked, #q2-cleanroom:checked, #q3-hw:checked, #q4-team:checked, #q5-fix:checked, #q6-mech:checked, #q7-wafer:checked, #q8-ops:checked) .res-track-fab {
+    display: block;
+    order: calc(8 - var(--score-f));
+  }
+  .ssa-quiz-wrap:has(#q1-biz:checked, #q2-client:checked, #q3-both:checked, #q4-love:checked, #q5-tradeoff:checked, #q6-econ:checked, #q7-launch:checked, #q8-bridge:checked) .res-track-biz {
+    display: block;
+    order: calc(8 - var(--score-b));
+  }
+  .ssa-quiz-wrap:has(#q1-res:checked, #q2-lab:checked, #q3-phys:checked, #q4-mentor:checked, #q5-test:checked, #q6-chem:checked, #q7-quantum:checked, #q8-breakthrough:checked) .res-track-res {
+    display: block;
+    order: calc(8 - var(--score-r));
+  }
+
+  .ssa-track-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+  .ssa-track-title {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ink);
+    text-transform: none !important;
+    margin: 0 0 4px;
+  }
+  .ssa-track-desc {
+    font-size: 14px;
+    color: var(--ink-2);
+    max-width: 580px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .ssa-score-box {
+    min-width: 150px;
+  }
+  .ssa-score-text {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+    text-align: right;
+  }
+  .score-d::after { counter-reset: sc var(--score-d); content: counter(sc) " / 8 matches"; }
+  .score-f::after { counter-reset: sc var(--score-f); content: counter(sc) " / 8 matches"; }
+  .score-b::after { counter-reset: sc var(--score-b); content: counter(sc) " / 8 matches"; }
+  .score-r::after { counter-reset: sc var(--score-r); content: counter(sc) " / 8 matches"; }
+
+  .ssa-score-bar {
+    width: 100%;
+    height: 5px;
+    background: var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .ssa-score-fill {
+    height: 100%;
+    background: var(--accent);
+  }
+  .fill-d { width: calc(var(--score-d) * 12.5%); }
+  .fill-f { width: calc(var(--score-f) * 12.5%); }
+  .fill-b { width: calc(var(--score-b) * 12.5%); }
+  .fill-r { width: calc(var(--score-r) * 12.5%); }
+
+  .ssa-career-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .ssa-career-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ssa-career-name {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .ssa-career-why {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .ssa-career-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .ssa-career-link:hover {
+    color: var(--accent);
+  }
+  .ssa-career-link.live-story {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  @media (max-width: 820px) {
+    .ssa-start-layout {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .ssa-career-list {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .ssa-career-item {
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .ssa-career-item:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .ssa-quiz-shell { padding: 8px 20px 32px; min-height: 0; }
+    .ssa-step { padding: 28px 0 24px; }
+    .ssa-start-title { font-size: 32px; }
+    .ssa-q-title { font-size: 22px; }
+    .ssa-score-text { text-align: left; }
+  }
+</style>
+
+<div class="ssa-quiz-wrap">
+  <!-- STEP RADIOS -->
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-0" checked>
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-1">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-2">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-3">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-4">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-5">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-6">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-7">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-8">
+  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-res">
+
+  <!-- ANSWER RADIOS (Q1 - Q8) -->
+  <input class="ssa-q-radio" type="radio" name="q1" id="q1-design">
+  <input class="ssa-q-radio" type="radio" name="q1" id="q1-fab">
+  <input class="ssa-q-radio" type="radio" name="q1" id="q1-biz">
+  <input class="ssa-q-radio" type="radio" name="q1" id="q1-res">
+
+  <input class="ssa-q-radio" type="radio" name="q2" id="q2-desk">
+  <input class="ssa-q-radio" type="radio" name="q2" id="q2-cleanroom">
+  <input class="ssa-q-radio" type="radio" name="q2" id="q2-client">
+  <input class="ssa-q-radio" type="radio" name="q2" id="q2-lab">
+
+  <input class="ssa-q-radio" type="radio" name="q3" id="q3-sw">
+  <input class="ssa-q-radio" type="radio" name="q3" id="q3-hw">
+  <input class="ssa-q-radio" type="radio" name="q3" id="q3-both">
+  <input class="ssa-q-radio" type="radio" name="q3" id="q3-phys">
+
+  <input class="ssa-q-radio" type="radio" name="q4" id="q4-love">
+  <input class="ssa-q-radio" type="radio" name="q4" id="q4-team">
+  <input class="ssa-q-radio" type="radio" name="q4" id="q4-deep">
+  <input class="ssa-q-radio" type="radio" name="q4" id="q4-mentor">
+
+  <input class="ssa-q-radio" type="radio" name="q5" id="q5-debug">
+  <input class="ssa-q-radio" type="radio" name="q5" id="q5-fix">
+  <input class="ssa-q-radio" type="radio" name="q5" id="q5-tradeoff">
+  <input class="ssa-q-radio" type="radio" name="q5" id="q5-test">
+
+  <input class="ssa-q-radio" type="radio" name="q6" id="q6-cs">
+  <input class="ssa-q-radio" type="radio" name="q6" id="q6-mech">
+  <input class="ssa-q-radio" type="radio" name="q6" id="q6-econ">
+  <input class="ssa-q-radio" type="radio" name="q6" id="q6-chem">
+
+  <input class="ssa-q-radio" type="radio" name="q7" id="q7-cpu">
+  <input class="ssa-q-radio" type="radio" name="q7" id="q7-wafer">
+  <input class="ssa-q-radio" type="radio" name="q7" id="q7-launch">
+  <input class="ssa-q-radio" type="radio" name="q7" id="q7-quantum">
+
+  <input class="ssa-q-radio" type="radio" name="q8" id="q8-arch">
+  <input class="ssa-q-radio" type="radio" name="q8" id="q8-ops">
+  <input class="ssa-q-radio" type="radio" name="q8" id="q8-bridge">
+  <input class="ssa-q-radio" type="radio" name="q8" id="q8-breakthrough">
+
+  <div class="ssa-quiz-shell">
+    <!-- Header -->
+    <div class="ssa-quiz-topbar">
+      <div class="ssa-brand-mark">
+        <span><span class="brand-ssa">SSA</span><span class="brand-co">CO</span></span>
+        <span class="ssa-brand-sep">/</span>
+        <span class="ssa-brand-sub">Learning Lab</span>
+      </div>
+      <span class="ssa-quiz-meta">8 questions</span>
+    </div>
+
+    <!-- STEP 0: INTRO -->
+    <div class="ssa-step step-0">
+      <div class="ssa-start-layout">
+        <div>
+          <h2 class="ssa-start-title">Find your semiconductor career track</h2>
+          <p class="ssa-start-desc">
+            Answer eight questions about how you like to work and solve problems. We will rank the four main industry tracks based on your answers and point you to matching Silicon Stories.
+          </p>
+          <label class="ssa-btn-primary" for="qz-step-1">Start quiz &rarr;</label>
+        </div>
+
+        <div class="ssa-tracks-preview">
+          <div class="ssa-tracks-heading">Tracks covered</div>
+          <ul class="ssa-tracks-ul">
+            <li>
+              <div class="ssa-tracks-name">Chip Design &amp; Architecture</div>
+              <div class="ssa-tracks-sub">RTL, physical layout, and verification</div>
+            </li>
+            <li>
+              <div class="ssa-tracks-name">Fab, Packaging &amp; Hardware</div>
+              <div class="ssa-tracks-sub">Equipment, yield, and cleanroom process</div>
+            </li>
+            <li>
+              <div class="ssa-tracks-name">Applications &amp; Technical Sales</div>
+              <div class="ssa-tracks-sub">Customer boards, FAE, and product strategy</div>
+            </li>
+            <li>
+              <div class="ssa-tracks-name">Research &amp; Materials</div>
+              <div class="ssa-tracks-sub">Device physics, photonics, and new substrates</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION 1 -->
+    <div class="ssa-step step-1">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>1 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:12.5%;"></div></div>
+
+        <h3 class="ssa-q-title">Which kind of work sounds most interesting right now?</h3>
+
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q1-design">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Designing circuits and chip layouts</span>
+              <span class="ssa-opt-sub">Digital or analog architecture and verifying how a chip computes.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q1-fab">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Running factory tools and physical hardware</span>
+              <span class="ssa-opt-sub">Keeping cleanroom machines and wafer production lines running.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q1-biz">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Working with customers on real products</span>
+              <span class="ssa-opt-sub">Matching chips to devices and guiding technical decisions.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q1-res">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Researching physics and new materials</span>
+              <span class="ssa-opt-sub">Next-generation transistors, photonics, or quantum hardware.</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-0">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-2">Next &rarr;</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION 2 -->
+    <div class="ssa-step step-2">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>2 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:25%;"></div></div>
+
+        <h3 class="ssa-q-title">Where do you do your best work?</h3>
+
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q2-desk">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">At a desk with dual monitors and EDA tools</span>
+              <span class="ssa-opt-sub">Quiet, focused simulation and layout work.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q2-cleanroom">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">On a fab floor or inside a cleanroom</span>
+              <span class="ssa-opt-sub">On your feet around robotics and wafer processing tools.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q2-client">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">In customer meetings and product demos</span>
+              <span class="ssa-opt-sub">Splitting time between engineering teams and external partners.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q2-lab">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">In an R&amp;D or characterization lab</span>
+              <span class="ssa-opt-sub">Working with probe stations, scopes, and early prototypes.</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-1">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-3">Next &rarr;</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION 3 -->
+    <div class="ssa-step step-3">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>3 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:37.5%;"></div></div>
+
+        <h3 class="ssa-q-title">What do you prefer spending most of your time on?</h3>
+
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q3-sw">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Code, logic, and digital simulation</span>
+              <span class="ssa-opt-sub">Verilog, Python scripts, and timing verification.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q3-hw">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Physical equipment and test benches</span>
+              <span class="ssa-opt-sub">Calibrating chambers and fixing mechanical or electrical faults.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q3-both">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">System boards and product integration</span>
+              <span class="ssa-opt-sub">Getting chips working inside cars, phones, or medical devices.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q3-phys">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Materials and semiconductor physics</span>
+              <span class="ssa-opt-sub">How electrons, light, and chemistry behave at the nanoscale.</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-2">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-4">Next &rarr;</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION 4 -->
+    <div class="ssa-step step-4">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>4 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:50%;"></div></div>
+
+        <h3 class="ssa-q-title">How much customer-facing communication do you want in your week?</h3>
+
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q4-love">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">A lot. I like talking to customers and pitching solutions.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q4-team">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Mostly internal collaboration with technicians, engineers, and vendors.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q4-deep">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Minimal meetings so I can stay in deep technical focus.</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q4-mentor">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Writing technical papers, data reports, and presenting lab findings.</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-3">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-5">Next &rarr;</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION 5 -->
+    <div class="ssa-step step-5">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>5 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:62.5%;"></div></div>
+
+        <h3 class="ssa-q-title">When something breaks on a project, what do you check first?</h3>
+
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q5-debug">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Waveforms, timing diagrams, and simulation logs</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q5-fix">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Physical sensors, power rails, and hardware connections</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q5-tradeoff">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Schedule, cost trade-offs, and practical workarounds with the team</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q5-test">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Controlled lab experiments to isolate the underlying physics</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-4">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-6">Next &rarr;</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION 6 -->
+    <div class="ssa-step step-6">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>6 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:75%;"></div></div>
+
+        <h3 class="ssa-q-title">Which coursework feels most natural to you?</h3>
+
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q6-cs">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Computer science, digital logic, and electronics</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q6-mech">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Mechanical systems, controls, and manufacturing labs</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q6-econ">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Engineering paired with economics, supply chain, or product management</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q6-chem">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Physics, chemistry, and materials science</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-5">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-7">Next &rarr;</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION 7 -->
+    <div class="ssa-step step-7">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>7 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:87.5%;"></div></div>
+
+        <h3 class="ssa-q-title">Which part of a modern chip would you want to understand deeply?</h3>
+
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q7-cpu">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">How processor cores, memory, and low-power circuits are floorplanned</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q7-wafer">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">How EUV lithography, etching, and packaging work at scale</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q7-launch">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">How chipmakers partner with car and device brands to ship products</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q7-quantum">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">What comes next: silicon photonics, GaN/SiC, or quantum hardware</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-6">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-8">Next &rarr;</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION 8 -->
+    <div class="ssa-step step-8">
+      <div class="ssa-q-inner">
+        <div class="ssa-progress-row"><span>8 / 8</span></div>
+        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:100%;"></div></div>
+
+        <h3 class="ssa-q-title">What kind of outcome would feel most rewarding in your career?</h3>
+
+        <div class="ssa-opt-list">
+          <label class="ssa-opt-row" for="q8-arch">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Seeing a circuit you designed taped out into millions of devices</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q8-ops">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Turning raw silicon wafers into high-yield physical chips</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q8-bridge">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Helping hardware teams pick and integrate the right silicon</span>
+            </span>
+          </label>
+          <label class="ssa-opt-row" for="q8-breakthrough">
+            <span class="ssa-radio-dot"></span>
+            <span class="ssa-opt-text">
+              <span class="ssa-opt-main">Discovering device or material breakthroughs for future computing</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="ssa-nav-row">
+          <label class="ssa-btn-secondary" for="qz-step-7">&larr; Back</label>
+          <label class="ssa-btn-primary" for="qz-step-res">See results &rarr;</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div class="ssa-step step-res">
+      <div class="ssa-res-intro">
+        <h3>Your ranked career tracks</h3>
+        <p>Sorted from highest to lowest based on your eight answers.</p>
+      </div>
+
+      <div class="ssa-res-fallback">
+        <div style="font-weight:600;font-size:15px;margin-bottom:6px;">No answers selected yet.</div>
+        <p style="font-size:13.5px;color:#555B64;margin:0 0 16px;">Answer at least one question to see your ranked tracks.</p>
+        <label class="ssa-btn-primary" for="qz-step-1">Go to Question 1 &rarr;</label>
+      </div>
+
+      <div class="ssa-res-tracks">
+        <!-- TRACK A: DESIGN -->
+        <div class="ssa-res-track res-track-design">
+          <div class="ssa-track-head">
+            <div>
+              <h4 class="ssa-track-title">Chip Design &amp; Architecture</h4>
+              <p class="ssa-track-desc">Strong fit if you like structured logic, circuit layout, and deep focus work.</p>
+            </div>
+            <div class="ssa-score-box">
+              <div class="ssa-score-text score-d"></div>
+              <div class="ssa-score-bar"><div class="ssa-score-fill fill-d"></div></div>
+            </div>
+          </div>
+          <div class="ssa-career-list">
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Physical Design Engineer</div>
+                <div class="ssa-career-why">Turns logical chip blueprints into the exact geometric transistor floorplan for manufacturing.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">RTL / Digital Design Engineer</div>
+                <div class="ssa-career-why">Writes Verilog and SystemVerilog defining how processors and accelerators compute.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Verification / FPGA Engineer</div>
+                <div class="ssa-career-why">Tests billion-transistor designs in simulation and on FPGAs before tape-out.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRACK B: FAB & MANUFACTURING -->
+        <div class="ssa-res-track res-track-fab">
+          <div class="ssa-track-head">
+            <div>
+              <h4 class="ssa-track-title">Fab, Packaging &amp; Hardware</h4>
+              <p class="ssa-track-desc">Strong fit if you like hands-on troubleshooting, precision tools, and physical silicon.</p>
+            </div>
+            <div class="ssa-score-box">
+              <div class="ssa-score-text score-f"></div>
+              <div class="ssa-score-bar"><div class="ssa-score-fill fill-f"></div></div>
+            </div>
+          </div>
+          <div class="ssa-career-list">
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Equipment Engineer (Noah Willis, TSMC)</div>
+                <div class="ssa-career-why">Maintains, calibrates, and troubleshoots wafer fabrication tools inside the cleanroom.</div>
+              </div>
+              <a class="ssa-career-link live-story" href="https://ssaco.org/silicon-stories#noah-story" target="_blank" rel="noopener">Read Noah&rsquo;s story &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Process &amp; Yield Engineer</div>
+                <div class="ssa-career-why">Tunes lithography, etch, and deposition recipes so each wafer produces more working dies.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Packaging &amp; Test Engineer</div>
+                <div class="ssa-career-why">Connects finished dies into 2.5D/3D packages and validates hardware performance.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRACK C: APPLICATIONS & TECHNICAL SALES -->
+        <div class="ssa-res-track res-track-biz">
+          <div class="ssa-track-head">
+            <div>
+              <h4 class="ssa-track-title">Applications &amp; Technical Sales</h4>
+              <p class="ssa-track-desc">Strong fit if you combine engineering knowledge with customer collaboration and product strategy.</p>
+            </div>
+            <div class="ssa-score-box">
+              <div class="ssa-score-text score-b"></div>
+              <div class="ssa-score-bar"><div class="ssa-score-fill fill-b"></div></div>
+            </div>
+          </div>
+          <div class="ssa-career-list">
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Technical Sales Engineer (Sunny, TI)</div>
+                <div class="ssa-career-why">Works with hardware startups and large manufacturers to pick chips and solve system trade-offs.</div>
+              </div>
+              <a class="ssa-career-link live-story" href="https://ssaco.org/silicon-stories#sunny-story" target="_blank" rel="noopener">Read Sunny&rsquo;s story &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Field Applications Engineer (FAE)</div>
+                <div class="ssa-career-why">Reviews customer schematics, builds evaluation boards, and debugs real hardware bring-up.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Product Marketing Engineer</div>
+                <div class="ssa-career-why">Defines what chips a company builds next based on customer needs and market gaps.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRACK D: RESEARCH & MATERIALS -->
+        <div class="ssa-res-track res-track-res">
+          <div class="ssa-track-head">
+            <div>
+              <h4 class="ssa-track-title">Research &amp; Materials</h4>
+              <p class="ssa-track-desc">Strong fit if you want to work on fundamental physics, new materials, and future devices.</p>
+            </div>
+            <div class="ssa-score-box">
+              <div class="ssa-score-text score-r"></div>
+              <div class="ssa-score-bar"><div class="ssa-score-fill fill-r"></div></div>
+            </div>
+          </div>
+          <div class="ssa-career-list">
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Semiconductor Research Engineer</div>
+                <div class="ssa-career-why">Investigates new transistor structures, compute architectures, and advanced lithography.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Device Physics / Materials Engineer</div>
+                <div class="ssa-career-why">Studies electron transport, wide-bandgap materials (GaN/SiC), and nanoscale structures.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+            <div class="ssa-career-item">
+              <div>
+                <div class="ssa-career-name">Photonics / Quantum Hardware Engineer</div>
+                <div class="ssa-career-why">Builds optical interconnects, MEMS sensors, and cryogenic quantum hardware on silicon.</div>
+              </div>
+              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ssa-nav-row">
+        <label class="ssa-btn-secondary" for="qz-step-0">&#8634; Retake quiz</label>
+        <a class="ssa-btn-primary" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">Explore all 9 domains &rarr;</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
