@@ -1,1245 +1,2736 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SSACO Learning Lab: Semiconductor Career Quiz</title>
-</head>
-<body style="margin:0; padding:24px 16px; background:#FAFAFA;">
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { ArrowRight, ArrowLeft, RotateCcw, Sparkles, Move, Send } from 'lucide-react';
 
-<!-- =====================================================================
-  SSACO.ORG SEMICONDUCTOR CAREER QUIZ (COPY FROM <style> TO </div> FOR SQUARESPACE)
-  100% Pure HTML + CSS (Zero JavaScript)
-====================================================================== -->
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
 
-  .ssa-quiz-wrap {
-    --accent: #D94841;
-    --accent-hover: #BF3B35;
-    --ink: #16181A;
-    --ink-2: #555B64;
-    --ink-3: #838992;
-    --line: #E6E6E2;
-    --bg: #FFFFFF;
-    --bg-soft: #F7F7F4;
+// ============================================================================
+// DATA: QUESTIONS, CIRCULAR TEXT THEMES & CAREER TRACKS
+// ============================================================================
 
-    /* Pure CSS 8-Question Score Counters */
-    --d1: 0; --d2: 0; --d3: 0; --d4: 0; --d5: 0; --d6: 0; --d7: 0; --d8: 0;
-    --f1: 0; --f2: 0; --f3: 0; --f4: 0; --f5: 0; --f6: 0; --f7: 0; --f8: 0;
-    --b1: 0; --b2: 0; --b3: 0; --b4: 0; --b5: 0; --b6: 0; --b7: 0; --b8: 0;
-    --r1: 0; --r2: 0; --r3: 0; --r4: 0; --r5: 0; --r6: 0; --r7: 0; --r8: 0;
+const QUESTIONS = [
+  {
+    id: 'q1',
+    circularText: 'CHIP DESIGN ✦ FAB TOOLS ✦ REAL PRODUCTS ✦ PHYSICS ✦ ',
+    title: 'Which kind of work sounds most interesting right now?',
+    options: [
+      {
+        id: 'q1-design',
+        track: 'design',
+        main: 'Designing circuits and chip layouts',
+        sub: 'Digital or analog architecture and verifying how a chip computes.',
+      },
+      {
+        id: 'q1-fab',
+        track: 'fab',
+        main: 'Running factory tools and physical hardware',
+        sub: 'Keeping cleanroom machines and wafer production lines running.',
+      },
+      {
+        id: 'q1-biz',
+        track: 'biz',
+        main: 'Working with customers on real products',
+        sub: 'Matching chips to devices and guiding technical decisions.',
+      },
+      {
+        id: 'q1-res',
+        track: 'res',
+        main: 'Researching physics and new materials',
+        sub: 'Next-generation transistors, photonics, or quantum hardware.',
+      },
+    ],
+  },
+  {
+    id: 'q2',
+    circularText: 'EDA DESK ✦ CLEANROOM ✦ CLIENT DEMO ✦ R&D LAB ✦ ',
+    title: 'Where do you do your best work?',
+    options: [
+      {
+        id: 'q2-desk',
+        track: 'design',
+        main: 'At a desk with dual monitors and EDA tools',
+        sub: 'Quiet, focused simulation and layout work.',
+      },
+      {
+        id: 'q2-cleanroom',
+        track: 'fab',
+        main: 'On a fab floor or inside a cleanroom',
+        sub: 'On your feet around robotics and wafer processing tools.',
+      },
+      {
+        id: 'q2-client',
+        track: 'biz',
+        main: 'In customer meetings and product demos',
+        sub: 'Splitting time between engineering teams and external partners.',
+      },
+      {
+        id: 'q2-lab',
+        track: 'res',
+        main: 'In an R&D or characterization lab',
+        sub: 'Working with probe stations, scopes, and early prototypes.',
+      },
+    ],
+  },
+  {
+    id: 'q3',
+    circularText: 'VERILOG CODE ✦ TEST BENCH ✦ SYSTEM BOARDS ✦ NANOSCALE ✦ ',
+    title: 'What do you prefer spending most of your time on?',
+    options: [
+      {
+        id: 'q3-sw',
+        track: 'design',
+        main: 'Code, logic, and digital simulation',
+        sub: 'Verilog, Python scripts, and timing verification.',
+      },
+      {
+        id: 'q3-hw',
+        track: 'fab',
+        main: 'Physical equipment and test benches',
+        sub: 'Calibrating chambers and fixing mechanical or electrical faults.',
+      },
+      {
+        id: 'q3-both',
+        track: 'biz',
+        main: 'System boards and product integration',
+        sub: 'Getting chips working inside cars, phones, or medical devices.',
+      },
+      {
+        id: 'q3-phys',
+        track: 'res',
+        main: 'Materials and semiconductor physics',
+        sub: 'How electrons, light, and chemistry behave at the nanoscale.',
+      },
+    ],
+  },
+  {
+    id: 'q4',
+    circularText: 'DEEP FOCUS ✦ TEAM OPS ✦ CLIENT PITCH ✦ LAB PAPERS ✦ ',
+    title: 'How much customer-facing communication do you want in your week?',
+    options: [
+      {
+        id: 'q4-love',
+        track: 'biz',
+        main: 'A lot. I like talking to customers and pitching solutions.',
+      },
+      {
+        id: 'q4-team',
+        track: 'fab',
+        main: 'Mostly internal collaboration with technicians, engineers, and vendors.',
+      },
+      {
+        id: 'q4-deep',
+        track: 'design',
+        main: 'Minimal meetings so I can stay in deep technical focus.',
+      },
+      {
+        id: 'q4-mentor',
+        track: 'res',
+        main: 'Writing technical papers, data reports, and presenting lab findings.',
+      },
+    ],
+  },
+  {
+    id: 'q5',
+    circularText: 'WAVEFORMS ✦ HARDWARE ✦ TRADE-OFFS ✦ EXPERIMENTS ✦ ',
+    title: 'When something breaks on a project, what do you check first?',
+    options: [
+      {
+        id: 'q5-debug',
+        track: 'design',
+        main: 'Waveforms, timing diagrams, and simulation logs',
+      },
+      {
+        id: 'q5-fix',
+        track: 'fab',
+        main: 'Physical sensors, power rails, and hardware connections',
+      },
+      {
+        id: 'q5-tradeoff',
+        track: 'biz',
+        main: 'Schedule, cost trade-offs, and practical workarounds with the team',
+      },
+      {
+        id: 'q5-test',
+        track: 'res',
+        main: 'Controlled lab experiments to isolate the underlying physics',
+      },
+    ],
+  },
+  {
+    id: 'q6',
+    circularText: 'DIGITAL LOGIC ✦ CONTROLS ✦ ECONOMICS ✦ MATERIALS ✦ ',
+    title: 'Which coursework feels most natural to you?',
+    options: [
+      {
+        id: 'q6-cs',
+        track: 'design',
+        main: 'Computer science, digital logic, and electronics',
+      },
+      {
+        id: 'q6-mech',
+        track: 'fab',
+        main: 'Mechanical systems, controls, and manufacturing labs',
+      },
+      {
+        id: 'q6-econ',
+        track: 'biz',
+        main: 'Engineering paired with economics, supply chain, or product management',
+      },
+      {
+        id: 'q6-chem',
+        track: 'res',
+        main: 'Physics, chemistry, and materials science',
+      },
+    ],
+  },
+  {
+    id: 'q7',
+    circularText: 'CPU CORES ✦ EUV LITHO ✦ PRODUCT LAUNCH ✦ PHOTONICS ✦ ',
+    title: 'Which part of a modern chip would you want to understand deeply?',
+    options: [
+      {
+        id: 'q7-cpu',
+        track: 'design',
+        main: 'How processor cores, memory, and low-power circuits are floorplanned',
+      },
+      {
+        id: 'q7-wafer',
+        track: 'fab',
+        main: 'How EUV lithography, etching, and packaging work at scale',
+      },
+      {
+        id: 'q7-launch',
+        track: 'biz',
+        main: 'How chipmakers partner with car and device brands to ship products',
+      },
+      {
+        id: 'q7-quantum',
+        track: 'res',
+        main: 'What comes next: silicon photonics, GaN/SiC, or quantum hardware',
+      },
+    ],
+  },
+  {
+    id: 'q8',
+    circularText: 'TAPE-OUT ✦ HIGH YIELD ✦ SILICON FIT ✦ BREAKTHROUGH ✦ ',
+    title: 'What kind of outcome would feel most rewarding in your career?',
+    options: [
+      {
+        id: 'q8-arch',
+        track: 'design',
+        main: 'Seeing a circuit you designed taped out into millions of devices',
+      },
+      {
+        id: 'q8-ops',
+        track: 'fab',
+        main: 'Turning raw silicon wafers into high-yield physical chips',
+      },
+      {
+        id: 'q8-bridge',
+        track: 'biz',
+        main: 'Helping hardware teams pick and integrate the right silicon',
+      },
+      {
+        id: 'q8-breakthrough',
+        track: 'res',
+        main: 'Discovering device or material breakthroughs for future computing',
+      },
+    ],
+  },
+];
 
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    color: var(--ink);
-    width: 100%;
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 12px 0 48px;
-    box-sizing: border-box;
-    -webkit-font-smoothing: antialiased;
-  }
+const TRACK_DATA = {
+  design: {
+    id: 'design',
+    title: 'Chip Design & Architecture',
+    desc: 'Strong fit if you like structured logic, circuit layout, and deep focus work.',
+    careers: [
+      {
+        name: 'Physical Design Engineer',
+        why: 'Turns logical chip blueprints into the exact geometric transistor floorplan for manufacturing.',
+        linkText: 'View career card',
+        href: 'https://ssaco.org/silicon-stories',
+        liveStory: false,
+      },
+      {
+        name: 'RTL / Digital Design Engineer',
+        why: 'Writes Verilog and SystemVerilog defining how processors and accelerators compute.',
+        linkText: 'View career card',
+        href: 'https://ssaco.org/silicon-stories',
+        liveStory: false,
+      },
+      {
+        name: 'Verification / FPGA Engineer',
+        why: 'Tests billion-transistor designs in simulation and on FPGAs before tape-out.',
+        linkText: 'View career card',
+        href: 'https://ssaco.org/silicon-stories',
+        liveStory: false,
+      },
+    ],
+  },
+  fab: {
+    id: 'fab',
+    title: 'Fab, Packaging & Hardware',
+    desc: 'Strong fit if you like hands-on troubleshooting, precision tools, and physical silicon.',
+    careers: [
+      {
+        name: 'Equipment Engineer (Noah Willis, TSMC)',
+        why: 'Maintains, calibrates, and troubleshoots wafer fabrication tools inside the cleanroom.',
+        linkText: 'Read Noah’s story',
+        href: 'https://ssaco.org/silicon-stories#noah-story',
+        liveStory: true,
+      },
+      {
+        name: 'Process & Yield Engineer',
+        why: 'Tunes lithography, etch, and deposition recipes so each wafer produces more working dies.',
+        linkText: 'View career card',
+        href: 'https://ssaco.org/silicon-stories',
+        liveStory: false,
+      },
+      {
+        name: 'Packaging & Test Engineer',
+        why: 'Connects finished dies into 2.5D/3D packages and validates hardware performance.',
+        linkText: 'View career card',
+        href: 'https://ssaco.org/silicon-stories',
+        liveStory: false,
+      },
+    ],
+  },
+  biz: {
+    id: 'biz',
+    title: 'Applications & Technical Sales',
+    desc: 'Strong fit if you combine engineering knowledge with customer collaboration and product strategy.',
+    careers: [
+      {
+        name: 'Technical Sales Engineer (Sunny, TI)',
+        why: 'Works with hardware startups and large manufacturers to pick chips and solve system trade-offs.',
+        linkText: 'Read Sunny’s story',
+        href: 'https://ssaco.org/silicon-stories#sunny-story',
+        liveStory: true,
+      },
+      {
+        name: 'Field Applications Engineer (FAE)',
+        why: 'Reviews customer schematics, builds evaluation boards, and debugs real hardware bring-up.',
+        linkText: 'View career card',
+        href: 'https://ssaco.org/silicon-stories',
+        liveStory: false,
+      },
+      {
+        name: 'Product Marketing Engineer',
+        why: 'Defines what chips a company builds next based on customer needs and market gaps.',
+        linkText: 'View career card',
+        href: 'https://ssaco.org/silicon-stories',
+        liveStory: false,
+      },
+    ],
+  },
+  res: {
+    id: 'res',
+    title: 'Research & Materials',
+    desc: 'Strong fit if you want to work on fundamental physics, new materials, and future devices.',
+    careers: [
+      {
+        name: 'Semiconductor Research Engineer',
+        why: 'Investigates new transistor structures, compute architectures, and advanced lithography.',
+        linkText: 'View career card',
+        href: 'https://ssaco.org/silicon-stories',
+        liveStory: false,
+      },
+      {
+        name: 'Device Physics / Materials Engineer',
+        why: 'Studies electron transport, wide-bandgap materials (GaN/SiC), and nanoscale structures.',
+        linkText: 'View career card',
+        href: 'https://ssaco.org/silicon-stories',
+        liveStory: false,
+      },
+      {
+        name: 'Photonics / Quantum Hardware Engineer',
+        why: 'Builds optical interconnects, MEMS sensors, and cryogenic quantum hardware on silicon.',
+        linkText: 'View career card',
+        href: 'https://ssaco.org/silicon-stories',
+        liveStory: false,
+      },
+    ],
+  },
+};
 
-  .ssa-quiz-wrap * {
-    box-sizing: border-box;
-  }
+// ============================================================================
+// COMPONENT 1: INTERACTIVE TECHTEXT (Physics-Driven Technical Canvas Headline)
+// ============================================================================
 
-  /* Tally every question into its track */
-  .ssa-quiz-wrap:has(#q1-design:checked)       { --d1: 1; }
-  .ssa-quiz-wrap:has(#q2-desk:checked)         { --d2: 1; }
-  .ssa-quiz-wrap:has(#q3-sw:checked)           { --d3: 1; }
-  .ssa-quiz-wrap:has(#q4-deep:checked)         { --d4: 1; }
-  .ssa-quiz-wrap:has(#q5-debug:checked)        { --d5: 1; }
-  .ssa-quiz-wrap:has(#q6-cs:checked)           { --d6: 1; }
-  .ssa-quiz-wrap:has(#q7-cpu:checked)          { --d7: 1; }
-  .ssa-quiz-wrap:has(#q8-arch:checked)         { --d8: 1; }
+function TechText({
+  lines = ['Find Your', 'Semiconductor', 'Career Track'],
+  fontWeight = 600,
+  dashLength = 4,
+  dashGap = 2,
+  specks = 15,
+  reach = 200,
+  softness = 0.7,
+  strokeWidth = 1.5,
+  bounce = 0.4,
+  accentColor = '#D94841',
+  color = '#16181A',
+  clickKick = true,
+  labels = true,
+  selection = true,
+  draggable = true,
+  sweep = true,
+}) {
+  const containerRef = useRef(null);
+  const canvasRef = useRef(null);
+  const stateRef = useRef({
+    letters: [],
+    particles: [],
+    mouse: { x: -9999, y: -9999, active: false },
+    draggingIndex: -1,
+    dragOffset: { x: 0, y: 0 },
+    width: 0,
+    height: 0,
+    fontSize: 80,
+    sweepX: -200,
+    time: 0,
+  });
 
-  .ssa-quiz-wrap:has(#q1-fab:checked)          { --f1: 1; }
-  .ssa-quiz-wrap:has(#q2-cleanroom:checked)    { --f2: 1; }
-  .ssa-quiz-wrap:has(#q3-hw:checked)           { --f3: 1; }
-  .ssa-quiz-wrap:has(#q4-team:checked)         { --f4: 1; }
-  .ssa-quiz-wrap:has(#q5-fix:checked)          { --f5: 1; }
-  .ssa-quiz-wrap:has(#q6-mech:checked)         { --f6: 1; }
-  .ssa-quiz-wrap:has(#q7-wafer:checked)        { --f7: 1; }
-  .ssa-quiz-wrap:has(#q8-ops:checked)          { --f8: 1; }
+  useEffect(() => {
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
 
-  .ssa-quiz-wrap:has(#q1-biz:checked)          { --b1: 1; }
-  .ssa-quiz-wrap:has(#q2-client:checked)       { --b2: 1; }
-  .ssa-quiz-wrap:has(#q3-both:checked)         { --b3: 1; }
-  .ssa-quiz-wrap:has(#q4-love:checked)         { --b4: 1; }
-  .ssa-quiz-wrap:has(#q5-tradeoff:checked)     { --b5: 1; }
-  .ssa-quiz-wrap:has(#q6-econ:checked)         { --b6: 1; }
-  .ssa-quiz-wrap:has(#q7-launch:checked)       { --b7: 1; }
-  .ssa-quiz-wrap:has(#q8-bridge:checked)       { --b8: 1; }
+    const ctx = canvas.getContext('2d');
+    let animId;
 
-  .ssa-quiz-wrap:has(#q1-res:checked)          { --r1: 1; }
-  .ssa-quiz-wrap:has(#q2-lab:checked)          { --r2: 1; }
-  .ssa-quiz-wrap:has(#q3-phys:checked)         { --r3: 1; }
-  .ssa-quiz-wrap:has(#q4-mentor:checked)       { --r4: 1; }
-  .ssa-quiz-wrap:has(#q5-test:checked)         { --r5: 1; }
-  .ssa-quiz-wrap:has(#q6-chem:checked)         { --r6: 1; }
-  .ssa-quiz-wrap:has(#q7-quantum:checked)      { --r7: 1; }
-  .ssa-quiz-wrap:has(#q8-breakthrough:checked) { --r8: 1; }
+    // Build letter layout & micro-specks based on container dimensions
+    const layout = () => {
+      const rect = container.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(300, rect.width);
 
-  .ssa-q-radio {
-    display: none !important;
-  }
+      // Responsive font sizing for bold, generous hero typography
+      let fontSize = 86;
+      if (w < 500) fontSize = 40;
+      else if (w < 680) fontSize = 52;
+      else if (w < 900) fontSize = 66;
+      else if (w < 1120) fontSize = 76;
 
-  .ssa-quiz-shell {
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 12px 52px 52px;
-    min-height: 620px;
-    display: flex;
-    flex-direction: column;
-  }
+      const lineHeight = fontSize * 1.14;
+      const verticalPad = Math.max(42, fontSize * 0.55);
+      const h = Math.round(lines.length * lineHeight + verticalPad * 2);
 
-  /* Minimal Header */
-  .ssa-quiz-topbar {
-    padding: 18px 0;
-    border-bottom: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .ssa-brand-mark {
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .ssa-brand-mark .brand-ssa { color: var(--accent); }
-  .ssa-brand-mark .brand-co  { color: var(--ink); }
-  .ssa-brand-sep { color: #CCCCCC; font-weight: 400; }
-  .ssa-brand-sub {
-    font-size: 13px;
-    font-weight: 400;
-    color: var(--ink-2);
-    letter-spacing: 0;
-  }
-  .ssa-quiz-meta {
-    font-size: 12.5px;
-    color: var(--ink-3);
-  }
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  /* Step Panels */
-  .ssa-step {
-    display: none;
-    padding: 56px 0 36px;
-    flex: 1;
-    animation: ssaFade 0.18s ease;
-  }
-  @keyframes ssaFade {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-  }
+      stateRef.current.width = w;
+      stateRef.current.height = h;
+      stateRef.current.fontSize = fontSize;
 
-  #qz-step-0:checked ~ .ssa-quiz-shell .step-0,
-  #qz-step-1:checked ~ .ssa-quiz-shell .step-1,
-  #qz-step-2:checked ~ .ssa-quiz-shell .step-2,
-  #qz-step-3:checked ~ .ssa-quiz-shell .step-3,
-  #qz-step-4:checked ~ .ssa-quiz-shell .step-4,
-  #qz-step-5:checked ~ .ssa-quiz-shell .step-5,
-  #qz-step-6:checked ~ .ssa-quiz-shell .step-6,
-  #qz-step-7:checked ~ .ssa-quiz-shell .step-7,
-  #qz-step-8:checked ~ .ssa-quiz-shell .step-8,
-  #qz-step-res:checked ~ .ssa-quiz-shell .step-res {
-    display: block;
-  }
+      ctx.font = `${fontWeight} ${fontSize}px 'Newsreader', Georgia, serif`;
+      ctx.textBaseline = 'middle';
 
-  /* =================================================================
-     STEP 0: BALANCED TWO-COLUMN INTRO
-  ================================================================== */
-  .ssa-start-layout {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 64px;
-    align-items: center;
-    padding-top: 12px;
-  }
-  .ssa-start-title {
-    font-family: 'Newsreader', Georgia, serif;
-    font-size: 46px;
-    font-weight: 600;
-    color: var(--ink);
-    line-height: 1.12;
-    letter-spacing: -0.02em;
-    text-transform: none !important;
-    margin: 0 0 18px;
-  }
-  .ssa-start-desc {
-    font-size: 16.5px;
-    color: var(--ink-2);
-    line-height: 1.65;
-    margin: 0 0 32px;
-    max-width: 520px;
-  }
+      const letterSpacingPx = -0.025 * fontSize;
+      const letters = [];
+      let globalIdx = 0;
 
-  .ssa-tracks-preview {
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 26px 28px;
-  }
-  .ssa-tracks-heading {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink-3);
-    margin: 0 0 12px;
-  }
-  .ssa-tracks-ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .ssa-tracks-ul li {
-    padding: 10px 0;
-    border-top: 1px solid var(--line);
-  }
-  .ssa-tracks-ul li:first-child {
-    border-top: none;
-    padding-top: 2px;
-  }
-  .ssa-tracks-ul li:last-child {
-    padding-bottom: 2px;
-  }
-  .ssa-tracks-name {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .ssa-tracks-sub {
-    font-size: 12.5px;
-    color: var(--ink-2);
-    margin-top: 2px;
-  }
+      lines.forEach((line, lineIdx) => {
+        const chars = line.split('');
+        const widths = chars.map((ch) => ctx.measureText(ch).width);
+        const totalW =
+          widths.reduce((acc, cw) => acc + cw, 0) +
+          Math.max(0, chars.length - 1) * letterSpacingPx;
 
-  /* Buttons */
-  .ssa-btn-primary {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    background: var(--ink);
-    color: #FFFFFF;
-    border: 1px solid var(--ink);
-    border-radius: 6px;
-    padding: 11px 22px;
-    cursor: pointer;
-    text-decoration: none;
-    transition: background 0.15s ease;
-    user-select: none;
-  }
-  .ssa-btn-primary:hover {
-    background: #2E3238;
-    border-color: #2E3238;
-  }
+        let cursorX = (w - totalW) / 2;
+        const centerY = verticalPad + lineHeight * (lineIdx + 0.5);
 
-  .ssa-btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: inherit;
-    font-size: 13.5px;
-    font-weight: 500;
-    background: transparent;
-    color: var(--ink-2);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 10px 16px;
-    cursor: pointer;
-    text-decoration: none;
-    transition: border-color 0.15s ease, color 0.15s ease;
-    user-select: none;
-  }
-  .ssa-btn-secondary:hover {
-    border-color: var(--ink);
-    color: var(--ink);
-  }
+        chars.forEach((ch, charIdx) => {
+          const cw = widths[charIdx];
+          if (ch !== ' ') {
+            const cx = cursorX + cw / 2;
+            const prev = stateRef.current.letters[globalIdx];
+            letters.push({
+              char: ch,
+              idx: globalIdx,
+              homeX: cx,
+              homeY: centerY,
+              x: prev ? prev.x : cx,
+              y: prev ? prev.y : centerY,
+              vx: prev ? prev.vx : 0,
+              vy: prev ? prev.vy : 0,
+              rot: prev ? prev.rot : 0,
+              vrot: prev ? prev.vrot : 0,
+              w: cw,
+              h: fontSize * 0.82,
+              hoverAmt: 0,
+              isAccent: lineIdx === 1, // "Semiconductor" gets subtle crimson technical highlights
+            });
+            globalIdx++;
+          }
+          cursorX += cw + letterSpacingPx;
+        });
+      });
 
-  /* =================================================================
-     QUESTION SCREENS (CLEAN SINGLE-COLUMN LIST)
-  ================================================================== */
-  .ssa-q-inner {
-    max-width: 780px;
-  }
-  .ssa-progress-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--ink-3);
-    margin-bottom: 8px;
-  }
-  .ssa-progress-track {
-    width: 100%;
-    height: 2px;
-    background: var(--line);
-    margin-bottom: 28px;
-  }
-  .ssa-progress-fill {
-    height: 100%;
-    background: var(--ink);
-  }
+      stateRef.current.letters = letters;
 
-  .ssa-q-title {
-    font-family: 'Newsreader', Georgia, serif;
-    font-size: 26px;
-    font-weight: 600;
-    color: var(--ink);
-    line-height: 1.28;
-    letter-spacing: -0.015em;
-    text-transform: none !important;
-    margin: 0 0 24px;
-  }
+      // Initialize ambient technical micro-specks
+      if (stateRef.current.particles.length === 0) {
+        const parts = [];
+        for (let i = 0; i < specks; i++) {
+          parts.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: (Math.random() - 0.5) * 0.35,
+            size: 1.5 + Math.random() * 2,
+            alpha: 0.2 + Math.random() * 0.35,
+            isCrimson: i % 3 === 0,
+          });
+        }
+        stateRef.current.particles = parts;
+      }
+    };
 
-  /* Clean Row List instead of 2x2 AI cards */
-  .ssa-opt-list {
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    margin-bottom: 28px;
-  }
-  .ssa-opt-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 16px 14px;
-    border-top: 1px solid var(--line);
-    cursor: pointer;
-    transition: background 0.12s ease;
-    user-select: none;
-  }
-  .ssa-opt-row:first-child {
-    border-top: none;
-  }
-  .ssa-opt-row:hover {
-    background: var(--bg-soft);
-  }
-  .ssa-radio-dot {
-    width: 16px;
-    height: 16px;
-    border-radius: 999px;
-    border: 1.5px solid #C6C9CE;
-    background: #FFFFFF;
-    flex-shrink: 0;
-    margin-top: 3px;
-    position: relative;
-    transition: border-color 0.15s ease;
-  }
-  .ssa-opt-text {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .ssa-opt-main {
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--ink);
-    line-height: 1.4;
-  }
-  .ssa-opt-sub {
-    font-size: 13px;
-    color: var(--ink-2);
-    line-height: 1.45;
-  }
-
-  /* Selected Row State */
-  .ssa-quiz-wrap:has(#q1-design:checked) label[for="q1-design"],
-  .ssa-quiz-wrap:has(#q1-fab:checked) label[for="q1-fab"],
-  .ssa-quiz-wrap:has(#q1-biz:checked) label[for="q1-biz"],
-  .ssa-quiz-wrap:has(#q1-res:checked) label[for="q1-res"],
-  .ssa-quiz-wrap:has(#q2-desk:checked) label[for="q2-desk"],
-  .ssa-quiz-wrap:has(#q2-cleanroom:checked) label[for="q2-cleanroom"],
-  .ssa-quiz-wrap:has(#q2-client:checked) label[for="q2-client"],
-  .ssa-quiz-wrap:has(#q2-lab:checked) label[for="q2-lab"],
-  .ssa-quiz-wrap:has(#q3-sw:checked) label[for="q3-sw"],
-  .ssa-quiz-wrap:has(#q3-hw:checked) label[for="q3-hw"],
-  .ssa-quiz-wrap:has(#q3-both:checked) label[for="q3-both"],
-  .ssa-quiz-wrap:has(#q3-phys:checked) label[for="q3-phys"],
-  .ssa-quiz-wrap:has(#q4-love:checked) label[for="q4-love"],
-  .ssa-quiz-wrap:has(#q4-team:checked) label[for="q4-team"],
-  .ssa-quiz-wrap:has(#q4-deep:checked) label[for="q4-deep"],
-  .ssa-quiz-wrap:has(#q4-mentor:checked) label[for="q4-mentor"],
-  .ssa-quiz-wrap:has(#q5-debug:checked) label[for="q5-debug"],
-  .ssa-quiz-wrap:has(#q5-fix:checked) label[for="q5-fix"],
-  .ssa-quiz-wrap:has(#q5-tradeoff:checked) label[for="q5-tradeoff"],
-  .ssa-quiz-wrap:has(#q5-test:checked) label[for="q5-test"],
-  .ssa-quiz-wrap:has(#q6-cs:checked) label[for="q6-cs"],
-  .ssa-quiz-wrap:has(#q6-mech:checked) label[for="q6-mech"],
-  .ssa-quiz-wrap:has(#q6-econ:checked) label[for="q6-econ"],
-  .ssa-quiz-wrap:has(#q6-chem:checked) label[for="q6-chem"],
-  .ssa-quiz-wrap:has(#q7-cpu:checked) label[for="q7-cpu"],
-  .ssa-quiz-wrap:has(#q7-wafer:checked) label[for="q7-wafer"],
-  .ssa-quiz-wrap:has(#q7-launch:checked) label[for="q7-launch"],
-  .ssa-quiz-wrap:has(#q7-quantum:checked) label[for="q7-quantum"],
-  .ssa-quiz-wrap:has(#q8-arch:checked) label[for="q8-arch"],
-  .ssa-quiz-wrap:has(#q8-ops:checked) label[for="q8-ops"],
-  .ssa-quiz-wrap:has(#q8-bridge:checked) label[for="q8-bridge"],
-  .ssa-quiz-wrap:has(#q8-breakthrough:checked) label[for="q8-breakthrough"] {
-    background: var(--bg-soft);
-  }
-
-  .ssa-quiz-wrap:has(#q1-design:checked) label[for="q1-design"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q1-fab:checked) label[for="q1-fab"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q1-biz:checked) label[for="q1-biz"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q1-res:checked) label[for="q1-res"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q2-desk:checked) label[for="q2-desk"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q2-cleanroom:checked) label[for="q2-cleanroom"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q2-client:checked) label[for="q2-client"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q2-lab:checked) label[for="q2-lab"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q3-sw:checked) label[for="q3-sw"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q3-hw:checked) label[for="q3-hw"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q3-both:checked) label[for="q3-both"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q3-phys:checked) label[for="q3-phys"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q4-love:checked) label[for="q4-love"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q4-team:checked) label[for="q4-team"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q4-deep:checked) label[for="q4-deep"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q4-mentor:checked) label[for="q4-mentor"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q5-debug:checked) label[for="q5-debug"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q5-fix:checked) label[for="q5-fix"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q5-tradeoff:checked) label[for="q5-tradeoff"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q5-test:checked) label[for="q5-test"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q6-cs:checked) label[for="q6-cs"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q6-mech:checked) label[for="q6-mech"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q6-econ:checked) label[for="q6-econ"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q6-chem:checked) label[for="q6-chem"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q7-cpu:checked) label[for="q7-cpu"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q7-wafer:checked) label[for="q7-wafer"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q7-launch:checked) label[for="q7-launch"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q7-quantum:checked) label[for="q7-quantum"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q8-arch:checked) label[for="q8-arch"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q8-ops:checked) label[for="q8-ops"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q8-bridge:checked) label[for="q8-bridge"] .ssa-radio-dot,
-  .ssa-quiz-wrap:has(#q8-breakthrough:checked) label[for="q8-breakthrough"] .ssa-radio-dot {
-    border-color: var(--accent);
-    background: var(--accent);
-    box-shadow: inset 0 0 0 3px #FFFFFF;
-  }
-
-  .ssa-nav-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  /* =================================================================
-     RESULTS SCREEN (RANKED BY PURE CSS SCORE OUT OF 8)
-  ================================================================== */
-  .ssa-res-intro {
-    margin-bottom: 28px;
-  }
-  .ssa-res-intro h3 {
-    font-family: 'Newsreader', Georgia, serif;
-    font-size: 30px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    text-transform: none !important;
-    margin: 0 0 6px;
-  }
-  .ssa-res-intro p {
-    font-size: 14.5px;
-    color: var(--ink-2);
-    margin: 0;
-  }
-
-  .ssa-res-fallback {
-    display: block;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 24px;
-    margin-bottom: 24px;
-    background: var(--bg-soft);
-  }
-  .ssa-quiz-wrap:has(input[name^="q"]:checked) .ssa-res-fallback {
-    display: none;
-  }
-
-  .ssa-res-tracks {
-    --score-d: calc(var(--d1) + var(--d2) + var(--d3) + var(--d4) + var(--d5) + var(--d6) + var(--d7) + var(--d8));
-    --score-f: calc(var(--f1) + var(--f2) + var(--f3) + var(--f4) + var(--f5) + var(--f6) + var(--f7) + var(--f8));
-    --score-b: calc(var(--b1) + var(--b2) + var(--b3) + var(--b4) + var(--b5) + var(--b6) + var(--b7) + var(--b8));
-    --score-r: calc(var(--r1) + var(--r2) + var(--r3) + var(--r4) + var(--r5) + var(--r6) + var(--r7) + var(--r8));
-
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    margin-bottom: 32px;
-  }
-
-  .ssa-res-track {
-    display: none;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 24px 26px;
-    background: var(--bg);
-  }
-
-  .ssa-quiz-wrap:has(#q1-design:checked, #q2-desk:checked, #q3-sw:checked, #q4-deep:checked, #q5-debug:checked, #q6-cs:checked, #q7-cpu:checked, #q8-arch:checked) .res-track-design {
-    display: block;
-    order: calc(8 - var(--score-d));
-  }
-  .ssa-quiz-wrap:has(#q1-fab:checked, #q2-cleanroom:checked, #q3-hw:checked, #q4-team:checked, #q5-fix:checked, #q6-mech:checked, #q7-wafer:checked, #q8-ops:checked) .res-track-fab {
-    display: block;
-    order: calc(8 - var(--score-f));
-  }
-  .ssa-quiz-wrap:has(#q1-biz:checked, #q2-client:checked, #q3-both:checked, #q4-love:checked, #q5-tradeoff:checked, #q6-econ:checked, #q7-launch:checked, #q8-bridge:checked) .res-track-biz {
-    display: block;
-    order: calc(8 - var(--score-b));
-  }
-  .ssa-quiz-wrap:has(#q1-res:checked, #q2-lab:checked, #q3-phys:checked, #q4-mentor:checked, #q5-test:checked, #q6-chem:checked, #q7-quantum:checked, #q8-breakthrough:checked) .res-track-res {
-    display: block;
-    order: calc(8 - var(--score-r));
-  }
-
-  .ssa-track-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: 18px;
-  }
-  .ssa-track-title {
-    font-size: 19px;
-    font-weight: 600;
-    color: var(--ink);
-    text-transform: none !important;
-    margin: 0 0 4px;
-  }
-  .ssa-track-desc {
-    font-size: 14px;
-    color: var(--ink-2);
-    max-width: 580px;
-    line-height: 1.5;
-    margin: 0;
-  }
-
-  .ssa-score-box {
-    min-width: 150px;
-  }
-  .ssa-score-text {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--ink);
-    margin-bottom: 6px;
-    text-align: right;
-  }
-  .score-d::after { counter-reset: sc var(--score-d); content: counter(sc) " / 8 matches"; }
-  .score-f::after { counter-reset: sc var(--score-f); content: counter(sc) " / 8 matches"; }
-  .score-b::after { counter-reset: sc var(--score-b); content: counter(sc) " / 8 matches"; }
-  .score-r::after { counter-reset: sc var(--score-r); content: counter(sc) " / 8 matches"; }
-
-  .ssa-score-bar {
-    width: 100%;
-    height: 5px;
-    background: var(--line);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-  .ssa-score-fill {
-    height: 100%;
-    background: var(--accent);
-  }
-  .fill-d { width: calc(var(--score-d) * 12.5%); }
-  .fill-f { width: calc(var(--score-f) * 12.5%); }
-  .fill-b { width: calc(var(--score-b) * 12.5%); }
-  .fill-r { width: calc(var(--score-r) * 12.5%); }
-
-  .ssa-career-list {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-  }
-  .ssa-career-item {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .ssa-career-name {
-    font-size: 14.5px;
-    font-weight: 600;
-    color: var(--ink);
-    margin-bottom: 4px;
-  }
-  .ssa-career-why {
-    font-size: 13px;
-    color: var(--ink-2);
-    line-height: 1.5;
-  }
-  .ssa-career-link {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .ssa-career-link:hover {
-    color: var(--accent);
-  }
-  .ssa-career-link.live-story {
-    color: var(--accent);
-    font-weight: 600;
-  }
-
-  @media (max-width: 820px) {
-    .ssa-start-layout {
-      grid-template-columns: 1fr;
-      gap: 28px;
+    layout();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(layout);
     }
-    .ssa-career-list {
-      grid-template-columns: 1fr;
-      gap: 16px;
+
+    const resizeObserver = new ResizeObserver(() => layout());
+    resizeObserver.observe(container);
+
+    // Pointer interaction handlers
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+
+    const handlePointerMove = (e) => {
+      const pos = getPos(e);
+      stateRef.current.mouse = { x: pos.x, y: pos.y, active: true };
+
+      if (draggable && stateRef.current.draggingIndex !== -1) {
+        const l = stateRef.current.letters[stateRef.current.draggingIndex];
+        if (l) {
+          l.x = pos.x - stateRef.current.dragOffset.x;
+          l.y = pos.y - stateRef.current.dragOffset.y;
+          l.vx = 0;
+          l.vy = 0;
+        }
+      }
+    };
+
+    const handlePointerLeave = () => {
+      stateRef.current.mouse.active = false;
+      stateRef.current.draggingIndex = -1;
+    };
+
+    const handlePointerDown = (e) => {
+      const pos = getPos(e);
+      stateRef.current.mouse = { x: pos.x, y: pos.y, active: true };
+
+      // Check if user grabbed a specific letter for dragging
+      let grabbed = -1;
+      if (draggable) {
+        for (let i = stateRef.current.letters.length - 1; i >= 0; i--) {
+          const l = stateRef.current.letters[i];
+          if (
+            Math.abs(pos.x - l.x) < l.w * 0.65 &&
+            Math.abs(pos.y - l.y) < l.h * 0.55
+          ) {
+            grabbed = i;
+            stateRef.current.draggingIndex = i;
+            stateRef.current.dragOffset = { x: pos.x - l.x, y: pos.y - l.y };
+            break;
+          }
+        }
+      }
+
+      // Click-kick spring impulse radiating from click point
+      if (clickKick) {
+        stateRef.current.letters.forEach((l, i) => {
+          if (i === grabbed) return;
+          const dx = l.x - pos.x;
+          const dy = l.y - pos.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          if (dist < reach * 1.65) {
+            const strength = (1 - dist / (reach * 1.65)) * 18;
+            l.vx += (dx / dist) * strength;
+            l.vy += (dy / dist) * strength - 4;
+            l.vrot += ((Math.random() - 0.5) * 0.25) * (1 - dist / (reach * 1.65));
+          }
+        });
+      }
+    };
+
+    const handlePointerUp = () => {
+      stateRef.current.draggingIndex = -1;
+    };
+
+    canvas.addEventListener('pointermove', handlePointerMove);
+    canvas.addEventListener('pointerleave', handlePointerLeave);
+    canvas.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointerup', handlePointerUp);
+
+    // Animation loop
+    const render = () => {
+      const st = stateRef.current;
+      const { width: w, height: h, fontSize, letters, particles, mouse } = st;
+      st.time += 0.016;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Update light sweep position
+      if (sweep) {
+        st.sweepX += 3.2;
+        if (st.sweepX > w + 260) st.sweepX = -260;
+      }
+
+      // 1) Draw floating technical micro-specks
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h;
+        if (p.y > h) p.y = 0;
+
+        ctx.save();
+        ctx.fillStyle = p.isCrimson ? accentColor : '#838992';
+        ctx.globalAlpha = p.alpha;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+        ctx.restore();
+      });
+
+      // 2) Update physics & draw letters
+      const springK = 0.09 + bounce * 0.08;
+      const damping = 0.84 - bounce * 0.06;
+
+      ctx.font = `${fontWeight} ${fontSize}px 'Newsreader', Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      let hoveredLetter = null;
+
+      letters.forEach((l, idx) => {
+        const isDragged = st.draggingIndex === idx;
+
+        if (!isDragged) {
+          // Cursor proximity repulsion force
+          if (mouse.active) {
+            const dx = l.x - mouse.x;
+            const dy = l.y - mouse.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < reach && dist > 0.1) {
+              const norm = 1 - dist / reach;
+              const eased = Math.pow(norm, 1 / Math.max(0.25, softness));
+              const force = eased * 2.4;
+              l.vx += (dx / dist) * force;
+              l.vy += (dy / dist) * force;
+              l.vrot += (dx / reach) * 0.008;
+              l.hoverAmt += (norm - l.hoverAmt) * 0.18;
+
+              if (dist < l.w * 0.85) hoveredLetter = l;
+            } else {
+              l.hoverAmt += (0 - l.hoverAmt) * 0.12;
+            }
+          } else {
+            l.hoverAmt += (0 - l.hoverAmt) * 0.12;
+          }
+
+          // Spring back to home coordinates
+          l.vx += (l.homeX - l.x) * springK;
+          l.vy += (l.homeY - l.y) * springK;
+          l.vrot += (0 - l.rot) * 0.12;
+
+          l.vx *= damping;
+          l.vy *= damping;
+          l.vrot *= 0.82;
+
+          l.x += l.vx;
+          l.y += l.vy;
+          l.rot += l.vrot;
+        } else {
+          l.hoverAmt = 1;
+          hoveredLetter = l;
+        }
+
+        // Sweep proximity highlight
+        const sweepDist = sweep ? Math.abs(l.x - st.sweepX) : 9999;
+        const sweepBoost = sweepDist < 110 ? (1 - sweepDist / 110) * 0.75 : 0;
+
+        const displacement = Math.hypot(l.x - l.homeX, l.y - l.homeY);
+        const activeLevel = Math.min(1, l.hoverAmt + displacement / 40 + sweepBoost);
+
+        // Draw subtle dashed tether line when displaced
+        if (displacement > 3.5) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([dashLength, dashGap]);
+          ctx.strokeStyle = accentColor;
+          ctx.globalAlpha = Math.min(0.65, displacement / 45);
+          ctx.lineWidth = strokeWidth * 0.8;
+          ctx.moveTo(l.homeX, l.homeY);
+          ctx.lineTo(l.x, l.y);
+          ctx.stroke();
+
+          // Home anchor dot
+          ctx.setLineDash([]);
+          ctx.fillStyle = accentColor;
+          ctx.beginPath();
+          ctx.arc(l.homeX, l.homeY, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Draw letter with optional dashed technical selection frame
+        ctx.save();
+        ctx.translate(l.x, l.y);
+        ctx.rotate(l.rot);
+
+        if (selection && activeLevel > 0.18) {
+          const padX = 5;
+          const padY = 4;
+          const bx = -l.w / 2 - padX;
+          const by = -l.h / 2 - padY;
+          const bw = l.w + padX * 2;
+          const bh = l.h + padY * 2;
+
+          ctx.save();
+          ctx.setLineDash([dashLength, dashGap]);
+          ctx.strokeStyle = l.isAccent || isDragged ? accentColor : '#838992';
+          ctx.lineWidth = strokeWidth * 0.75;
+          ctx.globalAlpha = Math.min(0.75, activeLevel * 0.7);
+          ctx.strokeRect(bx, by, bw, bh);
+
+          // Tiny corner ticks
+          ctx.setLineDash([]);
+          ctx.fillStyle = accentColor;
+          const t = 2.5;
+          ctx.fillRect(bx - 1, by - 1, t, t);
+          ctx.fillRect(bx + bw - t + 1, by - 1, t, t);
+          ctx.fillRect(bx - 1, by + bh - t + 1, t, t);
+          ctx.fillRect(bx + bw - t + 1, by + bh - t + 1, t, t);
+          ctx.restore();
+        }
+
+        // Render the letter glyph
+        ctx.fillStyle =
+          isDragged || (l.isAccent && sweepBoost > 0.35)
+            ? accentColor
+            : color;
+        ctx.fillText(l.char, 0, 0);
+
+        // Subtle crimson outline shimmer during sweep or drag
+        if (sweepBoost > 0.25 || isDragged) {
+          ctx.save();
+          ctx.setLineDash([dashLength, dashGap]);
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 1;
+          ctx.globalAlpha = Math.max(sweepBoost * 0.65, isDragged ? 0.8 : 0);
+          ctx.strokeText(l.char, 0, 0);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      });
+
+      // 3) Technical coordinate label near active/hovered letter
+      if (labels && hoveredLetter) {
+        const lx = Math.min(w - 110, Math.max(12, hoveredLetter.x + hoveredLetter.w / 2 + 10));
+        const ly = Math.max(18, hoveredLetter.y - hoveredLetter.h / 2 - 12);
+        const tag = `DIE_${String(hoveredLetter.idx + 1).padStart(2, '0')} [${Math.round(
+          hoveredLetter.x
+        )},${Math.round(hoveredLetter.y)}]`;
+
+        ctx.save();
+        ctx.font = `500 10px 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(tag).width;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#E6E6E2';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(lx - 5, ly - 9, tw + 10, 18, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = accentColor;
+        ctx.fillText(tag, lx, ly);
+        ctx.restore();
+      }
+
+      animId = requestAnimationFrame(render);
+    };
+
+    animId = requestAnimationFrame(render);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      resizeObserver.disconnect();
+      canvas.removeEventListener('pointermove', handlePointerMove);
+      canvas.removeEventListener('pointerleave', handlePointerLeave);
+      canvas.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', handlePointerUp);
+    };
+  }, [
+    lines,
+    fontWeight,
+    dashLength,
+    dashGap,
+    specks,
+    reach,
+    softness,
+    strokeWidth,
+    bounce,
+    accentColor,
+    color,
+    clickKick,
+    labels,
+    selection,
+    draggable,
+    sweep,
+  ]);
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative w-full select-none"
+      aria-label={lines.join(' ')}
+    >
+      <canvas
+        ref={canvasRef}
+        className="block w-full cursor-grab active:cursor-grabbing"
+        style={{ touchAction: 'pan-y' }}
+      />
+    </div>
+  );
+}
+
+// ============================================================================
+// COMPONENT 2: INTERACTIVE TEXTLOOP WAVE RIBBON BUTTON
+// ============================================================================
+
+function TextLoopButton({
+  text = 'START QUIZ ✦ FIND YOUR TRACK ✦ ',
+  onClick,
+  ribbonColor = '#D94841',
+  hoverRibbonColor = '#16181A',
+  ribbonWidth = 76,
+  speed = 85,
+  pauseOnHover = true,
+}) {
+  const [hovered, setHovered] = useState(false);
+  const textPathRef = useRef(null);
+  const hoveredRef = useRef(false);
+
+  useEffect(() => {
+    hoveredRef.current = hovered;
+  }, [hovered]);
+
+  useEffect(() => {
+    let animId;
+    let lastTime = performance.now();
+    let offset = 0;
+
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!(pauseOnHover && hoveredRef.current)) {
+        // Advance marquee smoothly along the wave path
+        offset = (offset + speed * dt * 0.14) % 50;
+        if (textPathRef.current) {
+          textPathRef.current.setAttribute('startOffset', `${-offset}%`);
+        }
+      }
+
+      animId = requestAnimationFrame(tick);
+    };
+
+    animId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animId);
+  }, [speed, pauseOnHover]);
+
+  // Repeat text enough times to fill the wide wave seamlessly
+  const repeatedText = useMemo(() => text.repeat(10), [text]);
+
+  // Smooth sine-wave path across a wide 1200x160 viewBox
+  const wavePathD =
+    'M -120 80 Q 45 20, 210 80 T 540 80 T 870 80 T 1200 80 T 1530 80';
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      aria-label="Start semiconductor career quiz"
+      className="group relative w-full max-w-[920px] mx-auto block cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D94841] focus-visible:ring-offset-4 rounded-2xl transition-transform duration-200 hover:scale-[1.015] active:scale-[0.99]"
+    >
+      <svg
+        viewBox="0 0 1200 160"
+        className="w-full h-auto overflow-visible drop-shadow-[0_10px_22px_rgba(217,72,65,0.22)] group-hover:drop-shadow-[0_14px_28px_rgba(22,24,26,0.22)] transition-all duration-300"
+      >
+        <defs>
+          <path id="ssaWaveRibbonPath" d={wavePathD} />
+        </defs>
+
+        {/* Bold Wavy Ribbon Stroke */}
+        <path
+          d={wavePathD}
+          fill="none"
+          stroke={hovered ? hoverRibbonColor : ribbonColor}
+          strokeWidth={ribbonWidth}
+          strokeLinecap="round"
+          style={{ transition: 'stroke 240ms ease' }}
+        />
+
+        {/* Subtle inner hairline highlight along ribbon */}
+        <path
+          d={wavePathD}
+          fill="none"
+          stroke="rgba(255,255,255,0.16)"
+          strokeWidth={ribbonWidth - 12}
+          strokeLinecap="round"
+          strokeDasharray="2 10"
+        />
+
+        {/* Continuously Looping Uppercase Text */}
+        <text
+          fill="#FFFFFF"
+          fontSize="30"
+          fontWeight="800"
+          letterSpacing="3"
+          dominantBaseline="central"
+          className="uppercase select-none pointer-events-none"
+          style={{
+            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+          }}
+        >
+          <textPath ref={textPathRef} href="#ssaWaveRibbonPath" startOffset="0%">
+            {repeatedText}
+          </textPath>
+        </text>
+      </svg>
+    </button>
+  );
+}
+
+// ============================================================================
+// COMPONENT 3: SILICON WAFER SVG (Perfect Circle + Authentic 300mm V-Notch)
+// ============================================================================
+
+function SiliconWaferSVG({ angle = 0, isHovered = false }) {
+  return (
+    <svg
+      viewBox="0 0 200 200"
+      className="w-full h-full aspect-square drop-shadow-[0_10px_24px_rgba(22,24,26,0.16)]"
+      style={{ aspectRatio: '1 / 1' }}
+      aria-label="Monocrystalline Silicon Wafer"
+    >
+      <defs>
+        {/* Monocrystalline iridescent silicon-blue/slate radial gradient */}
+        <radialGradient
+          id="waferRadialGrad"
+          cx="38%"
+          cy="32%"
+          r="72%"
+          fx="32%"
+          fy="28%"
+        >
+          <stop offset="0%" stopColor="#F8FAFC" />
+          <stop offset="28%" stopColor="#CBD5E1" />
+          <stop offset="62%" stopColor="#94A3B8" />
+          <stop offset="88%" stopColor="#64748B" />
+          <stop offset="100%" stopColor="#475569" />
+        </radialGradient>
+
+        {/* Rotating prismatic iridescent sheen across silicon surface */}
+        <linearGradient
+          id="waferPrismaticGrad"
+          x1="0%"
+          y1="0%"
+          x2="100%"
+          y2="100%"
+          gradientTransform={`rotate(${(angle * 0.45 + (isHovered ? 35 : 0)) % 360}, 0.5, 0.5)`}
+        >
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.58" />
+          <stop offset="28%" stopColor="#38BDF8" stopOpacity="0.18" />
+          <stop offset="52%" stopColor="#D94841" stopOpacity="0.10" />
+          <stop offset="76%" stopColor="#818CF8" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#0F172A" stopOpacity="0.18" />
+        </linearGradient>
+
+        {/* Clean rectangular micro-die grid with scribe lines */}
+        <pattern
+          id="waferDieGrid"
+          width="14"
+          height="14"
+          patternUnits="userSpaceOnUse"
+        >
+          {/* Scribe lane background */}
+          <rect width="14" height="14" fill="none" />
+          {/* Individual etched die */}
+          <rect
+            x="1.1"
+            y="1.1"
+            width="11.8"
+            height="11.8"
+            rx="0.6"
+            fill="rgba(255,255,255,0.16)"
+            stroke="rgba(22,24,26,0.24)"
+            strokeWidth="0.65"
+          />
+          {/* Micro circuit pads inside die */}
+          <rect
+            x="3"
+            y="3"
+            width="4.2"
+            height="3"
+            fill="rgba(22,24,26,0.10)"
+          />
+          <line
+            x1="3"
+            y1="8.8"
+            x2="11"
+            y2="8.8"
+            stroke="rgba(22,24,26,0.16)"
+            strokeWidth="0.5"
+          />
+          <line
+            x1="8.6"
+            y1="3"
+            x2="8.6"
+            y2="6.5"
+            stroke="rgba(22,24,26,0.14)"
+            strokeWidth="0.5"
+          />
+        </pattern>
+
+        {/* Mathematically perfect circular clip */}
+        <clipPath id="waferPerfectCircleClip">
+          <circle cx="100" cy="100" r="88" />
+        </clipPath>
+
+        {/* Mask for authentic 300mm semiconductor V-notch at the very bottom edge */}
+        <mask id="waferNotchMask">
+          <circle cx="100" cy="100" r="90" fill="#FFFFFF" />
+          <path d="M 95,189 L 100,182 L 105,189 Z" fill="#000000" />
+        </mask>
+      </defs>
+
+      {/* Main Wafer Disc with V-Notch Mask */}
+      <g mask="url(#waferNotchMask)">
+        {/* Base metallic silicon disc */}
+        <circle
+          cx="100"
+          cy="100"
+          r="88"
+          fill="url(#waferRadialGrad)"
+        />
+
+        {/* Clipped interior dies, highlights, and specular sheen */}
+        <g clipPath="url(#waferPerfectCircleClip)">
+          {/* Etched micro-die grid */}
+          <rect x="12" y="12" width="176" height="176" fill="url(#waferDieGrid)" />
+
+          {/* Highlighted crimson & silver test dies */}
+          <rect
+            x="85.1"
+            y="85.1"
+            width="11.8"
+            height="11.8"
+            rx="0.6"
+            fill="#D94841"
+            fillOpacity="0.90"
+          />
+          <rect
+            x="99.1"
+            y="71.1"
+            width="11.8"
+            height="11.8"
+            rx="0.6"
+            fill="#F8FAFC"
+            fillOpacity="0.72"
+          />
+          <rect
+            x="71.1"
+            y="99.1"
+            width="11.8"
+            height="11.8"
+            rx="0.6"
+            fill="#E2E8F0"
+            fillOpacity="0.55"
+          />
+          <rect
+            x="113.1"
+            y="99.1"
+            width="11.8"
+            height="11.8"
+            rx="0.6"
+            fill="#D94841"
+            fillOpacity="0.40"
+          />
+          <rect
+            x="99.1"
+            y="113.1"
+            width="11.8"
+            height="11.8"
+            rx="0.6"
+            fill="#16181A"
+            fillOpacity="0.18"
+          />
+
+          {/* Iridescent silicon-blue/crimson prismatic overlay */}
+          <circle cx="100" cy="100" r="88" fill="url(#waferPrismaticGrad)" />
+
+          {/* Diagonal specular glass sheen */}
+          <path
+            d="M 10 72 L 132 -12 L 164 20 L 42 104 Z"
+            fill="#FFFFFF"
+            opacity={isHovered ? '0.34' : '0.22'}
+            style={{ transition: 'opacity 300ms ease' }}
+          />
+          <path
+            d="M 54 166 L 166 86 L 180 100 L 68 180 Z"
+            fill="#FFFFFF"
+            opacity="0.12"
+          />
+
+          {/* Edge exclusion zone ring */}
+          <circle
+            cx="100"
+            cy="100"
+            r="82"
+            fill="none"
+            stroke="rgba(255,255,255,0.48)"
+            strokeWidth="0.9"
+            strokeDasharray="3 3"
+          />
+        </g>
+
+        {/* Crisp circular bevel rim */}
+        <circle
+          cx="100"
+          cy="100"
+          r="88"
+          fill="none"
+          stroke="#475569"
+          strokeWidth="2.2"
+        />
+        <circle
+          cx="100"
+          cy="100"
+          r="86.5"
+          fill="none"
+          stroke="rgba(255,255,255,0.55)"
+          strokeWidth="0.8"
+        />
+      </g>
+
+      {/* Crisp subtle bevel stroke along the tiny 300mm bottom V-notch */}
+      <path
+        d="M 95,187.8 L 100,182 L 105,187.8"
+        fill="none"
+        stroke="#475569"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+
+      {/* Center alignment crosshair */}
+      <circle
+        cx="100"
+        cy="100"
+        r="3"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="1.1"
+        opacity="0.9"
+      />
+    </svg>
+  );
+}
+
+// ============================================================================
+// COMPONENT 4: INTERACTIVE CIRCULARTEXT + WAFER RING
+// ============================================================================
+
+function CircularTextWafer({
+  text = 'CHIP DESIGN ✦ FAB TOOLS ✦ REAL PRODUCTS ✦ PHYSICS ✦ ',
+  spinDuration = 20,
+  hoverTilt = 20,
+}) {
+  const containerRef = useRef(null);
+  const [rotation, setRotation] = useState(0);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [isHovered, setIsHovered] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const physicsRef = useRef({
+    angle: 0,
+    velocity: 0,
+    dragging: false,
+    lastPointerAngle: 0,
+    hovered: false,
+  });
+
+  useEffect(() => {
+    physicsRef.current.hovered = isHovered;
+  }, [isHovered]);
+
+  // Continuous clockwise spin + hover speedup + drag inertia
+  useEffect(() => {
+    let animId;
+    let lastTime = performance.now();
+
+    const baseDegPerSec = 360 / spinDuration;
+
+    const loop = (now) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const p = physicsRef.current;
+
+      if (!p.dragging) {
+        const targetSpeed = p.hovered ? baseDegPerSec * 2.8 : baseDegPerSec;
+        // Blend user fling velocity smoothly back toward steady clockwise spin
+        p.velocity += (targetSpeed - p.velocity) * 0.06;
+        p.angle = (p.angle + p.velocity * dt) % 360;
+        setRotation(p.angle);
+      }
+
+      animId = requestAnimationFrame(loop);
+    };
+
+    animId = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(animId);
+  }, [spinDuration]);
+
+  const getPointerAngle = (clientX, clientY) => {
+    const rect = containerRef.current.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+  };
+
+  const handlePointerDown = (e) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    physicsRef.current.dragging = true;
+    physicsRef.current.lastPointerAngle = getPointerAngle(e.clientX, e.clientY);
+    physicsRef.current.velocity = 0;
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (e) => {
+    const rect = containerRef.current.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+
+    // 3D perspective tilt toward cursor
+    setTilt({
+      rx: -ny * hoverTilt,
+      ry: nx * hoverTilt,
+    });
+
+    if (physicsRef.current.dragging) {
+      const currentAngle = getPointerAngle(e.clientX, e.clientY);
+      let delta = currentAngle - physicsRef.current.lastPointerAngle;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+
+      physicsRef.current.angle = (physicsRef.current.angle + delta) % 360;
+      physicsRef.current.velocity = delta * 35; // inertia on release
+      physicsRef.current.lastPointerAngle = currentAngle;
+      setRotation(physicsRef.current.angle);
     }
-    .ssa-career-item {
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
+  };
+
+  const handlePointerUp = () => {
+    physicsRef.current.dragging = false;
+    setIsDragging(false);
+  };
+
+  const handlePointerLeave = () => {
+    setIsHovered(false);
+    setTilt({ rx: 0, ry: 0 });
+    physicsRef.current.dragging = false;
+    setIsDragging(false);
+  };
+
+  const chars = useMemo(() => text.split(''), [text]);
+
+  return (
+    <div className="flex flex-col items-center justify-center select-none">
+      <div
+        ref={containerRef}
+        onPointerEnter={() => setIsHovered(true)}
+        onPointerLeave={handlePointerLeave}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        style={{
+          perspective: '900px',
+          touchAction: 'none',
+        }}
+        className={`relative w-[260px] h-[260px] sm:w-[310px] sm:h-[310px] xl:w-[336px] xl:h-[336px] flex items-center justify-center ${
+          isDragging ? 'cursor-grabbing' : 'cursor-grab'
+        }`}
+      >
+        {/* 3D Tilt Wrapper */}
+        <div
+          className="relative w-full h-full flex items-center justify-center"
+          style={{
+            transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+            transition: isDragging
+              ? 'transform 40ms linear'
+              : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+            transformStyle: 'preserve-3d',
+          }}
+        >
+          {/* Subtle architectural outer hairline circle */}
+          <div className="absolute inset-2 rounded-full border border-dashed border-[#E6E6E2] pointer-events-none" />
+
+          {/* Rotating Circular Text Ring */}
+          <div
+            className="absolute inset-0 will-change-transform"
+            style={{ transform: `rotate(${rotation}deg)` }}
+          >
+            {chars.map((char, i) => {
+              const deg = (360 / chars.length) * i;
+              const isStar = char === '✦';
+              return (
+                <span
+                  key={`${i}-${char}`}
+                  className={`absolute left-1/2 top-0 font-extrabold uppercase pointer-events-none ${
+                    isStar ? 'text-[#D94841]' : 'text-[#16181A]'
+                  }`}
+                  style={{
+                    height: '50%',
+                    transformOrigin: '0 100%',
+                    transform: `translateX(-50%) rotate(${deg}deg)`,
+                    fontSize: 'clamp(13px, 1.35vw, 17px)',
+                    letterSpacing: '0.02em',
+                    paddingTop: '12px',
+                  }}
+                >
+                  {char}
+                </span>
+              );
+            })}
+          </div>
+
+          {/* Center Silicon Wafer (counter-rotates subtly for tactile depth) */}
+          <div
+            className="relative z-10 w-[134px] h-[134px] sm:w-[156px] sm:h-[156px] xl:w-[166px] xl:h-[166px] aspect-square shrink-0 pointer-events-none transition-transform duration-300"
+            style={{
+              aspectRatio: '1 / 1',
+              transform: `rotate(${-rotation * 0.25}deg) scale(${
+                isHovered ? 1.05 : 1
+              })`,
+            }}
+          >
+            <SiliconWaferSVG angle={rotation} isHovered={isHovered} />
+          </div>
+        </div>
+      </div>
+
+      {/* Subtle interactive hint */}
+      <div className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#838992]">
+        <Move className="w-3.5 h-3.5 text-[#D94841]" />
+        <span>Drag or hover wafer</span>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// COMPONENT 5: CURSORGRID (High-FPS Interactive Background Canvas)
+// ============================================================================
+
+function CursorGrid({
+  cellSize = 60,
+  gridStyle = 'lines',
+  radius = 140,
+  holdTime = 400,
+  fadeDuration = 800,
+  fillOpacity = 0.06,
+  gridOpacity = 0.08,
+  spotlight = 0.6,
+  clickPulse = true,
+  children,
+}) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let animId;
+
+    const state = {
+      width: window.innerWidth,
+      height: window.innerHeight,
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      mouse: { x: -9999, y: -9999, active: false },
+      cells: new Map(), // key: "col,row" -> { col, row, lastActive, peak, pulseTint }
+      pulses: [], // { x, y, startTime, maxRadius }
+    };
+
+    const resize = () => {
+      state.width = window.innerWidth;
+      state.height = window.innerHeight;
+      state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(state.width * state.dpr);
+      canvas.height = Math.round(state.height * state.dpr);
+      canvas.style.width = `${state.width}px`;
+      canvas.style.height = `${state.height}px`;
+      ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    const activateArea = (px, py, now) => {
+      const minCol = Math.floor((px - radius) / cellSize);
+      const maxCol = Math.floor((px + radius) / cellSize);
+      const minRow = Math.floor((py - radius) / cellSize);
+      const maxRow = Math.floor((py + radius) / cellSize);
+
+      for (let col = minCol; col <= maxCol; col++) {
+        for (let row = minRow; row <= maxRow; row++) {
+          const cx = col * cellSize + cellSize * 0.5;
+          const cy = row * cellSize + cellSize * 0.5;
+          const dist = Math.hypot(cx - px, cy - py);
+          if (dist <= radius) {
+            const strength = Math.pow(1 - dist / radius, 1.15);
+            const key = `${col},${row}`;
+            const existing = state.cells.get(key);
+            if (!existing) {
+              state.cells.set(key, {
+                col,
+                row,
+                lastActive: now,
+                peak: strength,
+                pulseTint: 0,
+              });
+            } else {
+              existing.lastActive = now;
+              existing.peak = Math.max(existing.peak * 0.85, strength);
+            }
+          }
+        }
+      }
+    };
+
+    const onPointerMove = (e) => {
+      state.mouse.x = e.clientX;
+      state.mouse.y = e.clientY;
+      state.mouse.active = true;
+      activateArea(e.clientX, e.clientY, performance.now());
+    };
+
+    const onPointerLeave = () => {
+      state.mouse.active = false;
+    };
+
+    const onPointerDown = (e) => {
+      const now = performance.now();
+      state.mouse.x = e.clientX;
+      state.mouse.y = e.clientY;
+      state.mouse.active = true;
+      activateArea(e.clientX, e.clientY, now);
+
+      if (clickPulse) {
+        state.pulses.push({
+          x: e.clientX,
+          y: e.clientY,
+          startTime: now,
+          maxRadius: radius * 2.4,
+        });
+      }
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    document.addEventListener('pointerleave', onPointerLeave);
+
+    const render = (now) => {
+      const { width: w, height: h, mouse, cells, pulses } = state;
+      ctx.clearRect(0, 0, w, h);
+
+      // 1) Update expanding click pulses & excite intersected cells
+      const pulseDuration = 760;
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const p = pulses[i];
+        const elapsed = now - p.startTime;
+        if (elapsed >= pulseDuration) {
+          pulses.splice(i, 1);
+          continue;
+        }
+        const progress = elapsed / pulseDuration;
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const curR = easeOut * p.maxRadius;
+        const bandWidth = cellSize * 0.9;
+
+        const minCol = Math.floor((p.x - curR - bandWidth) / cellSize);
+        const maxCol = Math.floor((p.x + curR + bandWidth) / cellSize);
+        const minRow = Math.floor((p.y - curR - bandWidth) / cellSize);
+        const maxRow = Math.floor((p.y + curR + bandWidth) / cellSize);
+
+        for (let col = minCol; col <= maxCol; col++) {
+          for (let row = minRow; row <= maxRow; row++) {
+            const cx = col * cellSize + cellSize * 0.5;
+            const cy = row * cellSize + cellSize * 0.5;
+            const d = Math.abs(Math.hypot(cx - p.x, cy - p.y) - curR);
+            if (d < bandWidth * 0.55) {
+              const waveAmt = (1 - d / (bandWidth * 0.55)) * (1 - progress);
+              const key = `${col},${row}`;
+              const existing = cells.get(key);
+              if (!existing) {
+                cells.set(key, {
+                  col,
+                  row,
+                  lastActive: now,
+                  peak: waveAmt * 0.9,
+                  pulseTint: Math.min(1, waveAmt * 1.15),
+                });
+              } else {
+                existing.lastActive = now;
+                existing.peak = Math.max(existing.peak, waveAmt * 0.9);
+                existing.pulseTint = Math.max(existing.pulseTint, waveAmt * 1.15);
+              }
+            }
+          }
+        }
+      }
+
+      // 2) Render highlighted cell fills (hold 400ms, then fade over 800ms)
+      cells.forEach((cell, key) => {
+        const age = now - cell.lastActive;
+        if (age > holdTime + fadeDuration) {
+          cells.delete(key);
+          return;
+        }
+        let life = 1;
+        if (age > holdTime) {
+          life = 1 - (age - holdTime) / fadeDuration;
+        }
+        const alpha = Math.max(0, life * cell.peak * fillOpacity);
+        if (alpha <= 0.001) return;
+
+        const x = cell.col * cellSize;
+        const y = cell.row * cellSize;
+
+        // Blend subtle slate ink with faint warm crimson tint during click pulses
+        const r = Math.round(22 + (217 - 22) * cell.pulseTint * 0.65);
+        const g = Math.round(24 + (72 - 24) * cell.pulseTint * 0.65);
+        const b = Math.round(26 + (65 - 26) * cell.pulseTint * 0.65);
+
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(4)})`;
+        ctx.fillRect(x + 0.5, y + 0.5, cellSize - 1, cellSize - 1);
+
+        cell.pulseTint *= 0.96;
+      });
+
+      // 3) Draw base grid lines
+      if (gridStyle === 'lines') {
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += cellSize) {
+          ctx.moveTo(x + 0.5, 0);
+          ctx.lineTo(x + 0.5, h);
+        }
+        for (let y = 0; y <= h; y += cellSize) {
+          ctx.moveTo(0, y + 0.5);
+          ctx.lineTo(w, y + 0.5);
+        }
+        ctx.strokeStyle = `rgba(22, 24, 26, ${gridOpacity})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // 4) Radial cursor spotlight highlighting nearby grid lines
+        if (mouse.active && spotlight > 0) {
+          const spotR = radius * 1.45;
+          const grad = ctx.createRadialGradient(
+            mouse.x,
+            mouse.y,
+            0,
+            mouse.x,
+            mouse.y,
+            spotR
+          );
+          grad.addColorStop(0, `rgba(22, 24, 26, ${(gridOpacity + 0.14 * spotlight).toFixed(3)})`);
+          grad.addColorStop(0.55, `rgba(217, 72, 65, ${(0.07 * spotlight).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(22, 24, 26, 0)');
+
+          ctx.save();
+          ctx.beginPath();
+          const startCol = Math.max(0, Math.floor((mouse.x - spotR) / cellSize));
+          const endCol = Math.min(Math.ceil(w / cellSize), Math.ceil((mouse.x + spotR) / cellSize));
+          const startRow = Math.max(0, Math.floor((mouse.y - spotR) / cellSize));
+          const endRow = Math.min(Math.ceil(h / cellSize), Math.ceil((mouse.y + spotR) / cellSize));
+
+          for (let col = startCol; col <= endCol; col++) {
+            const lx = col * cellSize + 0.5;
+            ctx.moveTo(lx, Math.max(0, mouse.y - spotR));
+            ctx.lineTo(lx, Math.min(h, mouse.y + spotR));
+          }
+          for (let row = startRow; row <= endRow; row++) {
+            const ly = row * cellSize + 0.5;
+            ctx.moveTo(Math.max(0, mouse.x - spotR), ly);
+            ctx.lineTo(Math.min(w, mouse.x + spotR), ly);
+          }
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 5) Draw subtle expanding crimson-tinted click pulse rings
+      pulses.forEach((p) => {
+        const progress = (now - p.startTime) / pulseDuration;
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const curR = easeOut * p.maxRadius;
+        const ringAlpha = (1 - progress) * 0.24;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, curR, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(217, 72, 65, ${ringAlpha.toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      animId = requestAnimationFrame(render);
+    };
+
+    animId = requestAnimationFrame(render);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('pointerleave', onPointerLeave);
+    };
+  }, [
+    cellSize,
+    gridStyle,
+    radius,
+    holdTime,
+    fadeDuration,
+    fillOpacity,
+    gridOpacity,
+    spotlight,
+    clickPulse,
+  ]);
+
+  return (
+    <div className="relative min-h-screen w-full bg-[#FAFAFA] flex flex-col">
+      <canvas
+        ref={canvasRef}
+        className="fixed inset-0 z-0 pointer-events-none"
+        aria-hidden="true"
+      />
+      <div className="relative z-10 flex-1 flex flex-col">{children}</div>
+    </div>
+  );
+}
+
+// ============================================================================
+// COMPONENT 6: SPECULARSURFACE / SPECULARBUTTON / SPECULARBOX
+// (Mouse-Following Proximity Specular Border Light Effect)
+// ============================================================================
+
+function SpecularSurface({
+  as = 'div',
+  radius = 18,
+  tint = '#18181b',
+  tintOpacity = 1,
+  textColor = '#fafafa',
+  lineColor = '#ffffff',
+  baseColor = '#3f3f46',
+  intensity = 1,
+  idleIntensity = 0.35,
+  shineSize = 10,
+  shineFade = 34,
+  thickness = 1.2,
+  glow = 1,
+  followMouse = true,
+  proximity = 250,
+  className = '',
+  innerClassName = '',
+  style = {},
+  children,
+  ...rest
+}) {
+  const outerRef = useRef(null);
+
+  useEffect(() => {
+    const el = outerRef.current;
+    if (!el) return;
+
+    // Set initial idle state
+    el.style.setProperty('--spec-x', '18%');
+    el.style.setProperty('--spec-y', '0%');
+    el.style.setProperty('--spec-opacity', String(idleIntensity));
+    el.style.setProperty('--spec-glow', '0');
+
+    if (!followMouse) return;
+
+    const handlePointerMove = (e) => {
+      const rect = el.getBoundingClientRect();
+      const relX = e.clientX - rect.left;
+      const relY = e.clientY - rect.top;
+
+      // Shortest distance from pointer to element bounding box
+      const clampedX = Math.max(0, Math.min(rect.width, relX));
+      const clampedY = Math.max(0, Math.min(rect.height, relY));
+      const dist = Math.hypot(relX - clampedX, relY - clampedY);
+
+      if (dist <= proximity) {
+        const proxFactor = Math.pow(1 - dist / proximity, 1.25);
+        const effOpacity = idleIntensity + (intensity - idleIntensity) * proxFactor;
+        el.style.setProperty('--spec-x', `${relX}px`);
+        el.style.setProperty('--spec-y', `${relY}px`);
+        el.style.setProperty('--spec-opacity', effOpacity.toFixed(3));
+        el.style.setProperty('--spec-glow', (proxFactor * glow).toFixed(3));
+      } else {
+        el.style.setProperty('--spec-opacity', String(idleIntensity));
+        el.style.setProperty('--spec-glow', '0');
+      }
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', handlePointerMove);
+  }, [followMouse, proximity, intensity, idleIntensity, glow]);
+
+  const Component = as;
+  const spotDiameter = Math.max(120, (shineSize + shineFade) * 4.4);
+  const innerRadius = Math.max(2, radius - thickness);
+
+  return (
+    <Component
+      ref={outerRef}
+      className={`relative overflow-hidden transition-transform duration-150 ${
+        as === 'button'
+          ? 'inline-flex cursor-pointer active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D94841] focus-visible:ring-offset-2'
+          : 'block'
+      } ${className}`}
+      style={{
+        borderRadius: `${radius}px`,
+        padding: `${thickness}px`,
+        background: baseColor,
+        ...style,
+      }}
+      {...rest}
+    >
+      {/* Ambient idle diagonal specular sheen on border */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          borderRadius: `${radius}px`,
+          background: `linear-gradient(125deg, ${lineColor} 0%, transparent 32%, transparent 68%, ${lineColor} 100%)`,
+          opacity: idleIntensity * 0.55,
+        }}
+      />
+
+      {/* Mouse-following specular radial border highlight */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+        style={{
+          borderRadius: `${radius}px`,
+          opacity: 'var(--spec-opacity, 0.35)',
+          background: `radial-gradient(${spotDiameter}px circle at var(--spec-x, 18%) var(--spec-y, 0%), ${lineColor} 0%, ${lineColor} ${shineSize}%, transparent ${
+            shineSize + shineFade
+          }%)`,
+        }}
+      />
+
+      {/* Inner surface preserving exact button/card tint */}
+      <span
+        className={`relative z-10 w-full h-full flex items-center justify-center ${innerClassName}`}
+        style={{
+          borderRadius: `${innerRadius}px`,
+          backgroundColor: tint,
+          opacity: tintOpacity,
+          color: textColor,
+        }}
+      >
+        {/* Subtle inner specular rim reflection when cursor is close */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            borderRadius: `${innerRadius}px`,
+            opacity: 'calc(var(--spec-glow, 0) * 0.14)',
+            background: `radial-gradient(${spotDiameter * 0.9}px circle at var(--spec-x, 18%) var(--spec-y, 0%), ${lineColor}, transparent 68%)`,
+          }}
+        />
+        <span className="relative z-10 w-full">{children}</span>
+      </span>
+    </Component>
+  );
+}
+
+function SpecularButton({
+  size = 'lg',
+  radius = 18,
+  tint = '#18181b',
+  tintOpacity = 1,
+  textColor = '#fafafa',
+  lineColor = '#ffffff',
+  baseColor = '#3f3f46',
+  intensity = 1,
+  idleIntensity = 0.35,
+  shineSize = 10,
+  shineFade = 34,
+  thickness = 1.2,
+  glow = 1,
+  followMouse = true,
+  proximity = 250,
+  onClick,
+  className = '',
+  children,
+}) {
+  const sizePadding =
+    size === 'sm'
+      ? 'px-4 py-2 text-[13.5px]'
+      : size === 'md'
+      ? 'px-5 py-2.5 text-[14px]'
+      : 'px-6 py-3 text-[14.5px]';
+
+  return (
+    <SpecularSurface
+      as="button"
+      type="button"
+      onClick={onClick}
+      radius={radius}
+      tint={tint}
+      tintOpacity={tintOpacity}
+      textColor={textColor}
+      lineColor={lineColor}
+      baseColor={baseColor}
+      intensity={intensity}
+      idleIntensity={idleIntensity}
+      shineSize={shineSize}
+      shineFade={shineFade}
+      thickness={thickness}
+      glow={glow}
+      followMouse={followMouse}
+      proximity={proximity}
+      className={`shadow-[0_2px_10px_rgba(22,24,26,0.06)] hover:shadow-[0_6px_18px_rgba(22,24,26,0.10)] ${className}`}
+      innerClassName={`${sizePadding} font-medium`}
+    >
+      <span className="inline-flex items-center justify-center gap-2 whitespace-nowrap">
+        {children}
+      </span>
+    </SpecularSurface>
+  );
+}
+
+function SpecularBox({
+  radius = 18,
+  tint = '#FFFFFF',
+  baseColor = '#E6E6E2',
+  lineColor = '#D94841',
+  thickness = 1.2,
+  proximity = 250,
+  className = '',
+  innerClassName = '',
+  children,
+}) {
+  return (
+    <SpecularSurface
+      as="section"
+      radius={radius}
+      tint={tint}
+      tintOpacity={1}
+      textColor="#16181A"
+      lineColor={lineColor}
+      baseColor={baseColor}
+      intensity={1}
+      idleIntensity={0.35}
+      shineSize={10}
+      shineFade={34}
+      thickness={thickness}
+      glow={1}
+      followMouse
+      proximity={proximity}
+      className={className}
+      innerClassName={`!block ${innerClassName}`}
+    >
+      {children}
+    </SpecularSurface>
+  );
+}
+
+// ============================================================================
+// COMPONENT 7: SLINGBUTTON (Physics-Driven Slingshot Launch CTA)
+// ============================================================================
+
+function SlingButton({
+  onSend,
+  padColor = '#f5f5f5',
+  iconColor = '#18181b',
+  accentColor = '#f5f5f5',
+  wellColor = '#27272a',
+  bandColor = '#52525b',
+  size = 56,
+  strokeWidth = 3,
+  armAt = 48,
+  maxPull = 160,
+  launchSpeed = 2600,
+  recoil = 0.2,
+  flight = 120,
+  particles = 14,
+  spread = 60,
+  axis = 'any',
+  tapSends = true,
+  disabled = false,
+}) {
+  const wellRef = useRef(null);
+  const [padPos, setPadPos] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [isArmed, setIsArmed] = useState(false);
+  const [isLaunching, setIsLaunching] = useState(false);
+  const [padScale, setPadScale] = useState(1);
+  const [padOpacity, setPadOpacity] = useState(1);
+  const [iconAngle, setIconAngle] = useState(-45);
+  const [burstParticles, setBurstParticles] = useState([]);
+
+  const dragRef = useRef({
+    active: false,
+    startX: 0,
+    startY: 0,
+    dx: 0,
+    dy: 0,
+    moved: false,
+  });
+
+  const animRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, []);
+
+  const triggerLaunch = useCallback(
+    (launchDx, launchDy) => {
+      if (disabled) return;
+
+      // Normalize launch vector (default up-right if tapped)
+      let mag = Math.hypot(launchDx, launchDy);
+      let ux = 0.707;
+      let uy = -0.707;
+      if (mag > 4) {
+        ux = launchDx / mag;
+        uy = launchDy / mag;
+      }
+
+      // Fire action immediately inside user gesture so popup blockers allow new tab
+      if (onSend) onSend();
+
+      setIsLaunching(true);
+      setIsArmed(false);
+      setIconAngle((Math.atan2(uy, ux) * 180) / Math.PI);
+
+      // Spawn burst particles in a `spread`-degree cone along launch direction
+      const baseAngle = Math.atan2(uy, ux);
+      const spreadRad = (spread * Math.PI) / 180;
+      const newParticles = Array.from({ length: particles }, (_, i) => {
+        const angleOffset = (Math.random() - 0.5) * spreadRad;
+        const pAngle = baseAngle + angleOffset;
+        const speed = 110 + Math.random() * 190;
+        return {
+          id: `${Date.now()}-${i}`,
+          x: 0,
+          y: 0,
+          vx: Math.cos(pAngle) * speed,
+          vy: Math.sin(pAngle) * speed,
+          size: 3 + Math.random() * 3.5,
+          isCrimson: i % 3 === 0,
+          alpha: 1,
+        };
+      });
+      setBurstParticles(newParticles);
+
+      const startTime = performance.now();
+      const startX = dragRef.current.dx;
+      const startY = dragRef.current.dy;
+      const travelDist = Math.min(260, (launchSpeed * flight) / 1000);
+
+      const animateFlight = (now) => {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / flight);
+
+        // Animate pad shooting forward along launch vector
+        const ease = 1 - Math.pow(1 - t, 2.2);
+        const curX = startX + (ux * travelDist - startX) * ease;
+        const curY = startY + (uy * travelDist - startY) * ease;
+        setPadPos({ x: curX, y: curY });
+        setPadOpacity(Math.max(0, 1 - t * 1.15));
+        setPadScale(1 - t * 0.25);
+
+        // Animate particles over 420ms
+        const pt = Math.min(1, elapsed / 420);
+        setBurstParticles(
+          newParticles.map((p) => ({
+            ...p,
+            x: p.vx * pt * 0.45,
+            y: p.vy * pt * 0.45,
+            alpha: Math.max(0, 1 - pt),
+          }))
+        );
+
+        if (elapsed < 420) {
+          animRef.current = requestAnimationFrame(animateFlight);
+        } else {
+          // Reset pad smoothly back into the well with slight recoil pop
+          setBurstParticles([]);
+          setPadPos({ x: -ux * recoil * 28, y: -uy * recoil * 28 });
+          setPadOpacity(1);
+          setPadScale(0.88);
+          setTimeout(() => {
+            setPadPos({ x: 0, y: 0 });
+            setPadScale(1);
+            setIconAngle(-45);
+            setIsLaunching(false);
+          }, 80);
+        }
+      };
+
+      animRef.current = requestAnimationFrame(animateFlight);
+    },
+    [disabled, flight, launchSpeed, onSend, particles, recoil, spread]
+  );
+
+  const handlePointerDown = (e) => {
+    if (disabled || isLaunching) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      dx: 0,
+      dy: 0,
+      moved: false,
+    };
+    setIsDragging(true);
+    setPadScale(0.96);
+  };
+
+  const handlePointerMove = (e) => {
+    if (!dragRef.current.active) return;
+    let dx = e.clientX - dragRef.current.startX;
+    let dy = e.clientY - dragRef.current.startY;
+
+    if (axis === 'x') dy = 0;
+    if (axis === 'y') dx = 0;
+
+    const rawDist = Math.hypot(dx, dy);
+    if (rawDist > 6) dragRef.current.moved = true;
+
+    // Elastic resistance capped at maxPull
+    if (rawDist > maxPull) {
+      const ratio = maxPull / rawDist;
+      dx *= ratio;
+      dy *= ratio;
     }
-    .ssa-career-item:first-child {
-      padding-top: 0;
-      border-top: none;
+
+    dragRef.current.dx = dx;
+    dragRef.current.dy = dy;
+    setPadPos({ x: dx, y: dy });
+
+    const armed = rawDist >= armAt;
+    setIsArmed(armed);
+    if (rawDist > 4) {
+      // Point icon opposite the pull direction (where it will launch)
+      setIconAngle((Math.atan2(-dy, -dx) * 180) / Math.PI);
     }
+  };
+
+  const handlePointerUp = () => {
+    if (!dragRef.current.active) return;
+    dragRef.current.active = false;
+    setIsDragging(false);
+
+    const { dx, dy, moved } = dragRef.current;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist >= armAt) {
+      // Slingshot armed -> launch opposite to pull vector!
+      triggerLaunch(-dx, -dy);
+    } else if (!moved && tapSends) {
+      // Quick tap -> launch up-right
+      triggerLaunch(1, -1);
+    } else {
+      // Not pulled far enough -> recoil spring back to center
+      setIsArmed(false);
+      setPadPos({ x: -dx * recoil, y: -dy * recoil });
+      setPadScale(1);
+      setTimeout(() => {
+        setPadPos({ x: 0, y: 0 });
+        setIconAngle(-45);
+      }, 95);
+    }
+  };
+
+  // Compute dynamic SVG elastic sling band anchor points on well rim
+  const pullDist = Math.hypot(padPos.x, padPos.y);
+  const wellRadius = size / 2;
+  const bandAnchorOffset = wellRadius - 4;
+  let anchor1 = { x: 0, y: -bandAnchorOffset };
+  let anchor2 = { x: 0, y: bandAnchorOffset };
+
+  if (pullDist > 1) {
+    const nx = padPos.x / pullDist;
+    const ny = padPos.y / pullDist;
+    // Perpendicular unit vector
+    const px = -ny;
+    const py = nx;
+    anchor1 = { x: px * bandAnchorOffset, y: py * bandAnchorOffset };
+    anchor2 = { x: -px * bandAnchorOffset, y: -py * bandAnchorOffset };
   }
-  @media (max-width: 640px) {
-    .ssa-quiz-shell { padding: 8px 20px 32px; min-height: 0; }
-    .ssa-step { padding: 28px 0 24px; }
-    .ssa-start-title { font-size: 32px; }
-    .ssa-q-title { font-size: 22px; }
-    .ssa-score-text { text-align: left; }
-  }
-</style>
 
-<div class="ssa-quiz-wrap">
-  <!-- STEP RADIOS -->
-  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-0" checked>
-  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-1">
-  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-2">
-  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-3">
-  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-4">
-  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-5">
-  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-6">
-  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-7">
-  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-8">
-  <input class="ssa-q-radio" type="radio" name="qz-step" id="qz-step-res">
+  const svgSpan = maxPull * 2 + size + 80;
+  const center = svgSpan / 2;
 
-  <!-- ANSWER RADIOS (Q1 - Q8) -->
-  <input class="ssa-q-radio" type="radio" name="q1" id="q1-design">
-  <input class="ssa-q-radio" type="radio" name="q1" id="q1-fab">
-  <input class="ssa-q-radio" type="radio" name="q1" id="q1-biz">
-  <input class="ssa-q-radio" type="radio" name="q1" id="q1-res">
+  return (
+    <div
+      ref={wellRef}
+      className="relative inline-flex items-center justify-center select-none"
+      style={{ width: size, height: size }}
+    >
+      {/* Overflow SVG layer for elastic sling bands & burst particles */}
+      <svg
+        width={svgSpan}
+        height={svgSpan}
+        viewBox={`0 0 ${svgSpan} ${svgSpan}`}
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-visible z-20"
+        aria-hidden="true"
+      >
+        {/* Elastic Sling Bands */}
+        {pullDist > 2 && !isLaunching && (
+          <g>
+            <line
+              x1={center + anchor1.x}
+              y1={center + anchor1.y}
+              x2={center + padPos.x}
+              y2={center + padPos.y}
+              stroke={isArmed ? '#D94841' : bandColor}
+              strokeWidth={strokeWidth}
+              strokeLinecap="round"
+              style={{ transition: 'stroke 120ms ease' }}
+            />
+            <line
+              x1={center + anchor2.x}
+              y1={center + anchor2.y}
+              x2={center + padPos.x}
+              y2={center + padPos.y}
+              stroke={isArmed ? '#D94841' : bandColor}
+              strokeWidth={strokeWidth}
+              strokeLinecap="round"
+              style={{ transition: 'stroke 120ms ease' }}
+            />
+            {/* Subtle armed threshold ring */}
+            <circle
+              cx={center}
+              cy={center}
+              r={armAt}
+              fill="none"
+              stroke={isArmed ? '#D94841' : '#838992'}
+              strokeWidth="1"
+              strokeDasharray="4 4"
+              opacity={isArmed ? 0.55 : 0.25}
+            />
+          </g>
+        )}
 
-  <input class="ssa-q-radio" type="radio" name="q2" id="q2-desk">
-  <input class="ssa-q-radio" type="radio" name="q2" id="q2-cleanroom">
-  <input class="ssa-q-radio" type="radio" name="q2" id="q2-client">
-  <input class="ssa-q-radio" type="radio" name="q2" id="q2-lab">
+        {/* Burst particles on launch */}
+        {burstParticles.map((p) => (
+          <circle
+            key={p.id}
+            cx={center + p.x}
+            cy={center + p.y}
+            r={p.size}
+            fill={p.isCrimson ? '#D94841' : wellColor}
+            opacity={p.alpha}
+          />
+        ))}
+      </svg>
 
-  <input class="ssa-q-radio" type="radio" name="q3" id="q3-sw">
-  <input class="ssa-q-radio" type="radio" name="q3" id="q3-hw">
-  <input class="ssa-q-radio" type="radio" name="q3" id="q3-both">
-  <input class="ssa-q-radio" type="radio" name="q3" id="q3-phys">
+      {/* Dark Circular Well */}
+      <div
+        className="absolute inset-0 rounded-full shadow-inner transition-transform duration-200"
+        style={{
+          backgroundColor: wellColor,
+          boxShadow: isArmed
+            ? `0 0 0 3px rgba(217, 72, 65, 0.35), inset 0 2px 6px rgba(0,0,0,0.45)`
+            : `inset 0 2px 6px rgba(0,0,0,0.45)`,
+        }}
+      />
 
-  <input class="ssa-q-radio" type="radio" name="q4" id="q4-love">
-  <input class="ssa-q-radio" type="radio" name="q4" id="q4-team">
-  <input class="ssa-q-radio" type="radio" name="q4" id="q4-deep">
-  <input class="ssa-q-radio" type="radio" name="q4" id="q4-mentor">
-
-  <input class="ssa-q-radio" type="radio" name="q5" id="q5-debug">
-  <input class="ssa-q-radio" type="radio" name="q5" id="q5-fix">
-  <input class="ssa-q-radio" type="radio" name="q5" id="q5-tradeoff">
-  <input class="ssa-q-radio" type="radio" name="q5" id="q5-test">
-
-  <input class="ssa-q-radio" type="radio" name="q6" id="q6-cs">
-  <input class="ssa-q-radio" type="radio" name="q6" id="q6-mech">
-  <input class="ssa-q-radio" type="radio" name="q6" id="q6-econ">
-  <input class="ssa-q-radio" type="radio" name="q6" id="q6-chem">
-
-  <input class="ssa-q-radio" type="radio" name="q7" id="q7-cpu">
-  <input class="ssa-q-radio" type="radio" name="q7" id="q7-wafer">
-  <input class="ssa-q-radio" type="radio" name="q7" id="q7-launch">
-  <input class="ssa-q-radio" type="radio" name="q7" id="q7-quantum">
-
-  <input class="ssa-q-radio" type="radio" name="q8" id="q8-arch">
-  <input class="ssa-q-radio" type="radio" name="q8" id="q8-ops">
-  <input class="ssa-q-radio" type="radio" name="q8" id="q8-bridge">
-  <input class="ssa-q-radio" type="radio" name="q8" id="q8-breakthrough">
-
-  <div class="ssa-quiz-shell">
-    <!-- Header -->
-    <div class="ssa-quiz-topbar">
-      <div class="ssa-brand-mark">
-        <span><span class="brand-ssa">SSA</span><span class="brand-co">CO</span></span>
-        <span class="ssa-brand-sep">/</span>
-        <span class="ssa-brand-sub">Learning Lab</span>
-      </div>
-      <span class="ssa-quiz-meta">8 questions</span>
+      {/* Draggable / Tappable Launch Pad */}
+      <button
+        type="button"
+        disabled={disabled}
+        aria-label="Explore all 9 domains — drag to sling or tap to launch"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        className={`relative z-30 rounded-full flex items-center justify-center shadow-[0_4px_14px_rgba(24,24,27,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D94841] focus-visible:ring-offset-2 ${
+          isDragging ? 'cursor-grabbing' : 'cursor-grab hover:scale-105'
+        }`}
+        style={{
+          width: size - 8,
+          height: size - 8,
+          backgroundColor: padColor,
+          color: iconColor,
+          border: `1.5px solid ${isArmed ? '#D94841' : accentColor}`,
+          touchAction: 'none',
+          opacity: padOpacity,
+          transform: `translate3d(${padPos.x}px, ${padPos.y}px, 0) scale(${
+            isArmed ? 1.06 : padScale
+          })`,
+          transition: isDragging || isLaunching
+            ? 'none'
+            : 'transform 220ms cubic-bezier(0.22, 1.4, 0.36, 1), opacity 180ms ease, border-color 150ms ease',
+        }}
+      >
+        <Send
+          className="w-5 h-5 pointer-events-none"
+          style={{
+            transform: `rotate(${iconAngle + 45}deg)`,
+            transition: isDragging ? 'none' : 'transform 200ms ease',
+          }}
+        />
+      </button>
     </div>
+  );
+}
 
-    <!-- STEP 0: INTRO -->
-    <div class="ssa-step step-0">
-      <div class="ssa-start-layout">
-        <div>
-          <h2 class="ssa-start-title">Find your semiconductor career track</h2>
-          <p class="ssa-start-desc">
-            Answer eight questions about how you like to work and solve problems. We will rank the four main industry tracks based on your answers and point you to matching Silicon Stories.
-          </p>
-          <label class="ssa-btn-primary" for="qz-step-1">Start quiz &rarr;</label>
-        </div>
+// ============================================================================
+// MAIN APPLICATION COMPONENT
+// ============================================================================
 
-        <div class="ssa-tracks-preview">
-          <div class="ssa-tracks-heading">Tracks covered</div>
-          <ul class="ssa-tracks-ul">
-            <li>
-              <div class="ssa-tracks-name">Chip Design &amp; Architecture</div>
-              <div class="ssa-tracks-sub">RTL, physical layout, and verification</div>
-            </li>
-            <li>
-              <div class="ssa-tracks-name">Fab, Packaging &amp; Hardware</div>
-              <div class="ssa-tracks-sub">Equipment, yield, and cleanroom process</div>
-            </li>
-            <li>
-              <div class="ssa-tracks-name">Applications &amp; Technical Sales</div>
-              <div class="ssa-tracks-sub">Customer boards, FAE, and product strategy</div>
-            </li>
-            <li>
-              <div class="ssa-tracks-name">Research &amp; Materials</div>
-              <div class="ssa-tracks-sub">Device physics, photonics, and new substrates</div>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
+export default function App() {
+  // step: 0 = Intro Hero, 1..8 = Questions, 9 = Results
+  const [step, setStep] = useState(0);
+  // answers: { q1: 'q1-design', ... }
+  const [answers, setAnswers] = useState({});
 
-    <!-- QUESTION 1 -->
-    <div class="ssa-step step-1">
-      <div class="ssa-q-inner">
-        <div class="ssa-progress-row"><span>1 / 8</span></div>
-        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:12.5%;"></div></div>
+  // Select option for a question
+  const handleSelectOption = useCallback((questionId, optionId) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
+  }, []);
 
-        <h3 class="ssa-q-title">Which kind of work sounds most interesting right now?</h3>
+  // Reset quiz back to intro
+  const handleRetake = useCallback(() => {
+    setAnswers({});
+    setStep(0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
-        <div class="ssa-opt-list">
-          <label class="ssa-opt-row" for="q1-design">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Designing circuits and chip layouts</span>
-              <span class="ssa-opt-sub">Digital or analog architecture and verifying how a chip computes.</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q1-fab">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Running factory tools and physical hardware</span>
-              <span class="ssa-opt-sub">Keeping cleanroom machines and wafer production lines running.</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q1-biz">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Working with customers on real products</span>
-              <span class="ssa-opt-sub">Matching chips to devices and guiding technical decisions.</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q1-res">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Researching physics and new materials</span>
-              <span class="ssa-opt-sub">Next-generation transistors, photonics, or quantum hardware.</span>
-            </span>
-          </label>
-        </div>
+  const goToStep = useCallback((nextStep) => {
+    setStep(nextStep);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
-        <div class="ssa-nav-row">
-          <label class="ssa-btn-secondary" for="qz-step-0">&larr; Back</label>
-          <label class="ssa-btn-primary" for="qz-step-2">Next &rarr;</label>
-        </div>
-      </div>
-    </div>
+  // Compute ranked tracks for the Results Screen
+  const { rankedTracks, totalAnswered, topScore } = useMemo(() => {
+    const scores = { design: 0, fab: 0, biz: 0, res: 0 };
+    let answeredCount = 0;
 
-    <!-- QUESTION 2 -->
-    <div class="ssa-step step-2">
-      <div class="ssa-q-inner">
-        <div class="ssa-progress-row"><span>2 / 8</span></div>
-        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:25%;"></div></div>
+    QUESTIONS.forEach((q) => {
+      const selectedOptId = answers[q.id];
+      if (selectedOptId) {
+        const opt = q.options.find((o) => o.id === selectedOptId);
+        if (opt) {
+          scores[opt.track] += 1;
+          answeredCount += 1;
+        }
+      }
+    });
 
-        <h3 class="ssa-q-title">Where do you do your best work?</h3>
+    const ranked = Object.keys(TRACK_DATA)
+      .map((key) => ({
+        ...TRACK_DATA[key],
+        score: scores[key],
+      }))
+      .filter((t) => t.score > 0)
+      .sort((a, b) => b.score - a.score);
 
-        <div class="ssa-opt-list">
-          <label class="ssa-opt-row" for="q2-desk">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">At a desk with dual monitors and EDA tools</span>
-              <span class="ssa-opt-sub">Quiet, focused simulation and layout work.</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q2-cleanroom">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">On a fab floor or inside a cleanroom</span>
-              <span class="ssa-opt-sub">On your feet around robotics and wafer processing tools.</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q2-client">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">In customer meetings and product demos</span>
-              <span class="ssa-opt-sub">Splitting time between engineering teams and external partners.</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q2-lab">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">In an R&amp;D or characterization lab</span>
-              <span class="ssa-opt-sub">Working with probe stations, scopes, and early prototypes.</span>
-            </span>
-          </label>
-        </div>
+    const maxScore = ranked.length > 0 ? ranked[0].score : 0;
+    return { rankedTracks: ranked, totalAnswered: answeredCount, topScore: maxScore };
+  }, [answers]);
 
-        <div class="ssa-nav-row">
-          <label class="ssa-btn-secondary" for="qz-step-1">&larr; Back</label>
-          <label class="ssa-btn-primary" for="qz-step-3">Next &rarr;</label>
-        </div>
-      </div>
-    </div>
+  // Topbar status text
+  const statusLabel =
+    step === 0
+      ? '8 questions'
+      : step >= 1 && step <= 8
+      ? `Question ${step} of 8`
+      : 'Results';
 
-    <!-- QUESTION 3 -->
-    <div class="ssa-step step-3">
-      <div class="ssa-q-inner">
-        <div class="ssa-progress-row"><span>3 / 8</span></div>
-        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:37.5%;"></div></div>
+  const currentQuestion = step >= 1 && step <= 8 ? QUESTIONS[step - 1] : null;
 
-        <h3 class="ssa-q-title">What do you prefer spending most of your time on?</h3>
+  return (
+    <CursorGrid
+      cellSize={60}
+      gridStyle="lines"
+      radius={140}
+      holdTime={400}
+      fadeDuration={800}
+      fillOpacity={0.06}
+      gridOpacity={0.08}
+      spotlight={0.6}
+      clickPulse
+    >
+      <div className="min-h-screen text-[#16181A] antialiased selection:bg-[#D94841]/15 selection:text-[#16181A] flex flex-col">
+        {/* Load Newsreader, Inter & JetBrains Mono */}
+        <style>{`
+          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap');
 
-        <div class="ssa-opt-list">
-          <label class="ssa-opt-row" for="q3-sw">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Code, logic, and digital simulation</span>
-              <span class="ssa-opt-sub">Verilog, Python scripts, and timing verification.</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q3-hw">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Physical equipment and test benches</span>
-              <span class="ssa-opt-sub">Calibrating chambers and fixing mechanical or electrical faults.</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q3-both">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">System boards and product integration</span>
-              <span class="ssa-opt-sub">Getting chips working inside cars, phones, or medical devices.</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q3-phys">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Materials and semiconductor physics</span>
-              <span class="ssa-opt-sub">How electrons, light, and chemistry behave at the nanoscale.</span>
-            </span>
-          </label>
-        </div>
+          .font-serif-editorial {
+            font-family: 'Newsreader', Georgia, serif;
+          }
+          .font-sans-ui {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          }
+          .font-mono-tech {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+          }
+          @keyframes ssaStepEnter {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+          }
+          .ssa-animate-enter {
+            animation: ssaStepEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          }
+        `}</style>
 
-        <div class="ssa-nav-row">
-          <label class="ssa-btn-secondary" for="qz-step-2">&larr; Back</label>
-          <label class="ssa-btn-primary" for="qz-step-4">Next &rarr;</label>
-        </div>
-      </div>
-    </div>
+        {/* Main Centered Container */}
+        <div className="font-sans-ui w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-5 sm:py-8 flex-1 flex flex-col">
+          <div className="bg-white/92 backdrop-blur-[2px] border border-[#E6E6E2] rounded-xl px-5 sm:px-10 lg:px-14 pb-10 sm:pb-14 flex-1 flex flex-col shadow-[0_1px_3px_rgba(22,24,26,0.03)]">
+            {/* ==============================================================
+                PERSISTENT MINIMAL TOPBAR
+            =============================================================== */}
+            <header className="py-5 border-b border-[#E6E6E2] flex items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={() => goToStep(0)}
+                className="inline-flex items-center gap-2 text-[13.5px] font-semibold tracking-[0.02em] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D94841] rounded"
+              >
+                <span>
+                  <span className="text-[#D94841]">SSA</span>
+                  <span className="text-[#16181A]">CO</span>
+                </span>
+                <span className="text-[#CCCCCC] font-normal">/</span>
+                <span className="font-normal text-[#555B64] tracking-normal">
+                  Learning Lab
+                </span>
+              </button>
 
-    <!-- QUESTION 4 -->
-    <div class="ssa-step step-4">
-      <div class="ssa-q-inner">
-        <div class="ssa-progress-row"><span>4 / 8</span></div>
-        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:50%;"></div></div>
+              <div className="flex items-center gap-3">
+                <span className="font-mono-tech text-[12.5px] text-[#838992]">
+                  {statusLabel}
+                </span>
+              </div>
+            </header>
 
-        <h3 class="ssa-q-title">How much customer-facing communication do you want in your week?</h3>
+            {/* ==============================================================
+                STEP 0: INTERACTIVE HERO LANDING SCREEN
+            =============================================================== */}
+            {step === 0 && (
+              <main
+                key="step-0"
+                className="ssa-animate-enter flex-1 flex flex-col items-center justify-center text-center py-8 sm:py-12 lg:py-14"
+              >
+                <div className="w-full max-w-[1040px] mx-auto mb-3 sm:mb-5">
+                  <TechText
+                    lines={['Find Your', 'Semiconductor', 'Career Track']}
+                    fontWeight={600}
+                    dashLength={4}
+                    dashGap={2}
+                    specks={15}
+                    reach={200}
+                    softness={0.7}
+                    strokeWidth={1.5}
+                    bounce={0.4}
+                    accentColor="#D94841"
+                    color="#16181A"
+                    clickKick
+                    labels
+                    selection
+                    draggable
+                    sweep
+                  />
+                </div>
 
-        <div class="ssa-opt-list">
-          <label class="ssa-opt-row" for="q4-love">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">A lot. I like talking to customers and pitching solutions.</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q4-team">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Mostly internal collaboration with technicians, engineers, and vendors.</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q4-deep">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Minimal meetings so I can stay in deep technical focus.</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q4-mentor">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Writing technical papers, data reports, and presenting lab findings.</span>
-            </span>
-          </label>
-        </div>
+                <p className="text-[16px] sm:text-[17.5px] text-[#555B64] leading-relaxed max-w-[600px] mx-auto mb-8 sm:mb-10 px-2">
+                  Answer eight questions about how you like to work and solve
+                  problems. We will rank the four main industry tracks based on
+                  your answers and point you to matching Silicon Stories.
+                </p>
 
-        <div class="ssa-nav-row">
-          <label class="ssa-btn-secondary" for="qz-step-3">&larr; Back</label>
-          <label class="ssa-btn-primary" for="qz-step-5">Next &rarr;</label>
-        </div>
-      </div>
-    </div>
+                <div className="w-full mt-1">
+                  <TextLoopButton
+                    text="START QUIZ ✦ FIND YOUR TRACK ✦ "
+                    ribbonColor="#D94841"
+                    hoverRibbonColor="#16181A"
+                    ribbonWidth={76}
+                    speed={85}
+                    pauseOnHover
+                    onClick={() => goToStep(1)}
+                  />
+                </div>
+              </main>
+            )}
 
-    <!-- QUESTION 5 -->
-    <div class="ssa-step step-5">
-      <div class="ssa-q-inner">
-        <div class="ssa-progress-row"><span>5 / 8</span></div>
-        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:62.5%;"></div></div>
+            {/* ==============================================================
+                STEPS 1 - 8: INTERACTIVE QUESTION SCREEN + CIRCULARTEXT WAFER
+            =============================================================== */}
+            {currentQuestion && (
+              <main
+                key={currentQuestion.id}
+                className="ssa-animate-enter flex-1 py-8 sm:py-12 flex flex-col justify-center"
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.75fr)] gap-10 xl:gap-16 items-center">
+                  {/* LEFT COLUMN: QUESTION & OPTIONS */}
+                  <div>
+                    <div className="flex items-center justify-between font-mono-tech text-[12.5px] font-medium text-[#838992] mb-2.5">
+                      <span>{step} / 8</span>
+                      <span>{Math.round((step / 8) * 100)}%</span>
+                    </div>
+                    <div className="w-full h-[2.5px] bg-[#E6E6E2] mb-7 overflow-hidden rounded-full">
+                      <div
+                        className="h-full bg-[#16181A] transition-all duration-300 ease-out"
+                        style={{ width: `${(step / 8) * 100}%` }}
+                      />
+                    </div>
 
-        <h3 class="ssa-q-title">When something breaks on a project, what do you check first?</h3>
+                    <h2 className="font-serif-editorial text-[26px] sm:text-[32px] font-semibold text-[#16181A] leading-[1.24] tracking-[-0.015em] mb-6">
+                      {currentQuestion.title}
+                    </h2>
 
-        <div class="ssa-opt-list">
-          <label class="ssa-opt-row" for="q5-debug">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Waveforms, timing diagrams, and simulation logs</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q5-fix">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Physical sensors, power rails, and hardware connections</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q5-tradeoff">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Schedule, cost trade-offs, and practical workarounds with the team</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q5-test">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Controlled lab experiments to isolate the underlying physics</span>
-            </span>
-          </label>
-        </div>
+                    <div
+                      role="radiogroup"
+                      aria-label={currentQuestion.title}
+                      className="border-t border-b border-[#E6E6E2] divide-y divide-[#E6E6E2] mb-8"
+                    >
+                      {currentQuestion.options.map((opt) => {
+                        const isSelected = answers[currentQuestion.id] === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            onClick={() => handleSelectOption(currentQuestion.id, opt.id)}
+                            className={`w-full text-left flex items-start gap-4 px-4 py-4 sm:py-4.5 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:bg-[#F7F7F4] ${
+                              isSelected ? 'bg-[#F7F7F4]' : 'hover:bg-[#F7F7F4]/70'
+                            }`}
+                          >
+                            {/* Custom Radio Dot */}
+                            <span
+                              className={`mt-1 w-[17px] h-[17px] rounded-full shrink-0 border-[1.5px] transition-all duration-150 flex items-center justify-center ${
+                                isSelected
+                                  ? 'border-[#D94841] bg-[#D94841]'
+                                  : 'border-[#C6C9CE] bg-white'
+                              }`}
+                            >
+                              {isSelected && (
+                                <span className="w-[6px] h-[6px] rounded-full bg-white" />
+                              )}
+                            </span>
 
-        <div class="ssa-nav-row">
-          <label class="ssa-btn-secondary" for="qz-step-4">&larr; Back</label>
-          <label class="ssa-btn-primary" for="qz-step-6">Next &rarr;</label>
-        </div>
-      </div>
-    </div>
+                            {/* Option Label & Subtext */}
+                            <span className="flex flex-col gap-1">
+                              <span className="text-[15.5px] sm:text-[16px] font-medium text-[#16181A] leading-snug">
+                                {opt.main}
+                              </span>
+                              {opt.sub && (
+                                <span className="text-[13.5px] text-[#555B64] leading-relaxed">
+                                  {opt.sub}
+                                </span>
+                              )}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
 
-    <!-- QUESTION 6 -->
-    <div class="ssa-step step-6">
-      <div class="ssa-q-inner">
-        <div class="ssa-progress-row"><span>6 / 8</span></div>
-        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:75%;"></div></div>
+                    {/* Navigation Row (White Back SpecularButton + Dark Next SpecularButton) */}
+                    <div className="flex items-center justify-between gap-4">
+                      <SpecularButton
+                        size="md"
+                        radius={18}
+                        tint="#FFFFFF"
+                        tintOpacity={1}
+                        textColor="#16181A"
+                        lineColor="#D94841"
+                        baseColor="#E2E2DE"
+                        intensity={1}
+                        idleIntensity={0.35}
+                        shineSize={10}
+                        shineFade={34}
+                        thickness={1.2}
+                        glow={1}
+                        followMouse
+                        proximity={250}
+                        onClick={() => goToStep(step - 1)}
+                      >
+                        <ArrowLeft className="w-4 h-4" />
+                        <span>Back</span>
+                      </SpecularButton>
 
-        <h3 class="ssa-q-title">Which coursework feels most natural to you?</h3>
+                      <SpecularButton
+                        size="lg"
+                        radius={18}
+                        tint="#18181b"
+                        tintOpacity={1}
+                        textColor="#fafafa"
+                        lineColor="#ffffff"
+                        baseColor="#3f3f46"
+                        intensity={1}
+                        idleIntensity={0.35}
+                        shineSize={10}
+                        shineFade={34}
+                        thickness={1.2}
+                        glow={1}
+                        followMouse
+                        proximity={250}
+                        onClick={() => goToStep(step === 8 ? 9 : step + 1)}
+                      >
+                        <span>{step === 8 ? 'See results' : 'Next'}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </SpecularButton>
+                    </div>
+                  </div>
 
-        <div class="ssa-opt-list">
-          <label class="ssa-opt-row" for="q6-cs">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Computer science, digital logic, and electronics</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q6-mech">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Mechanical systems, controls, and manufacturing labs</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q6-econ">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Engineering paired with economics, supply chain, or product management</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q6-chem">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Physics, chemistry, and materials science</span>
-            </span>
-          </label>
-        </div>
+                  {/* RIGHT COLUMN: INTERACTIVE CIRCULARTEXT + SILICON WAFER */}
+                  <div className="flex items-center justify-center lg:justify-end">
+                    <CircularTextWafer
+                      text={currentQuestion.circularText}
+                      spinDuration={20}
+                      hoverTilt={20}
+                    />
+                  </div>
+                </div>
+              </main>
+            )}
 
-        <div class="ssa-nav-row">
-          <label class="ssa-btn-secondary" for="qz-step-5">&larr; Back</label>
-          <label class="ssa-btn-primary" for="qz-step-7">Next &rarr;</label>
-        </div>
-      </div>
-    </div>
+            {/* ==============================================================
+                STEP 9: RANKED RESULTS SCREEN
+            =============================================================== */}
+            {step === 9 && (
+              <main
+                key="step-9"
+                className="ssa-animate-enter flex-1 py-8 sm:py-12"
+              >
+                <div className="mb-8">
+                  <h2 className="font-serif-editorial text-[30px] sm:text-[36px] font-semibold text-[#16181A] tracking-[-0.02em] mb-1.5">
+                    Your ranked career tracks
+                  </h2>
+                  <p className="text-[15px] text-[#555B64]">
+                    Sorted from highest to lowest based on your eight answers.
+                  </p>
+                </div>
 
-    <!-- QUESTION 7 -->
-    <div class="ssa-step step-7">
-      <div class="ssa-q-inner">
-        <div class="ssa-progress-row"><span>7 / 8</span></div>
-        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:87.5%;"></div></div>
+                {totalAnswered === 0 ? (
+                  <SpecularBox
+                    radius={18}
+                    tint="#F7F7F4"
+                    baseColor="#E6E6E2"
+                    lineColor="#D94841"
+                    className="mb-8"
+                    innerClassName="p-6 sm:p-8"
+                  >
+                    <div className="font-semibold text-[16px] text-[#16181A] mb-1.5">
+                      No answers selected yet.
+                    </div>
+                    <p className="text-[14px] text-[#555B64] mb-5">
+                      Answer at least one question to see your ranked semiconductor career tracks.
+                    </p>
+                    <SpecularButton
+                      size="md"
+                      radius={18}
+                      tint="#18181b"
+                      tintOpacity={1}
+                      textColor="#fafafa"
+                      lineColor="#ffffff"
+                      baseColor="#3f3f46"
+                      intensity={1}
+                      idleIntensity={0.35}
+                      shineSize={10}
+                      shineFade={34}
+                      thickness={1.2}
+                      glow={1}
+                      followMouse
+                      proximity={250}
+                      onClick={() => goToStep(1)}
+                    >
+                      <span>Go to Question 1</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </SpecularButton>
+                  </SpecularBox>
+                ) : (
+                  <div className="flex flex-col gap-6 mb-10">
+                    {rankedTracks.map((track) => {
+                      const isTop = track.score === topScore && topScore > 0;
+                      const pct = Math.round((track.score / 8) * 100);
+                      return (
+                        <SpecularBox
+                          key={track.id}
+                          radius={18}
+                          tint="#FFFFFF"
+                          baseColor="#E6E6E2"
+                          lineColor="#D94841"
+                          className="shadow-[0_2px_10px_rgba(22,24,26,0.03)]"
+                          innerClassName="p-6 sm:p-7"
+                        >
+                          {/* Track Header + Score Bar */}
+                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[#E6E6E2] mb-5">
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
+                                <h3 className="text-[20px] font-semibold text-[#16181A] tracking-[-0.01em]">
+                                  {track.title}
+                                </h3>
+                                {isTop && (
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-medium bg-[#D94841]/10 text-[#D94841]">
+                                    <Sparkles className="w-3.5 h-3.5" />
+                                    Top Match
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-[14.5px] text-[#555B64] max-w-[600px] leading-relaxed">
+                                {track.desc}
+                              </p>
+                            </div>
 
-        <h3 class="ssa-q-title">Which part of a modern chip would you want to understand deeply?</h3>
+                            <div className="min-w-[160px] sm:text-right">
+                              <div className="font-mono-tech text-[13px] font-semibold text-[#16181A] mb-2">
+                                {track.score} / 8 matches
+                              </div>
+                              <div className="w-full h-[6px] bg-[#E6E6E2] rounded-full overflow-hidden">
+                                <div
+                                  className="h-full bg-[#D94841] rounded-full transition-all duration-500 ease-out"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
 
-        <div class="ssa-opt-list">
-          <label class="ssa-opt-row" for="q7-cpu">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">How processor cores, memory, and low-power circuits are floorplanned</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q7-wafer">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">How EUV lithography, etching, and packaging work at scale</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q7-launch">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">How chipmakers partner with car and device brands to ship products</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q7-quantum">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">What comes next: silicon photonics, GaN/SiC, or quantum hardware</span>
-            </span>
-          </label>
-        </div>
+                          {/* 3 Matching Careers */}
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            {track.careers.map((career) => (
+                              <div
+                                key={career.name}
+                                className="flex flex-col justify-between gap-3 pt-4 md:pt-0 border-t md:border-t-0 border-[#E6E6E2] first:pt-0 first:border-t-0"
+                              >
+                                <div>
+                                  <div className="text-[15px] font-semibold text-[#16181A] mb-1.5">
+                                    {career.name}
+                                  </div>
+                                  <p className="text-[13.5px] text-[#555B64] leading-relaxed">
+                                    {career.why}
+                                  </p>
+                                </div>
+                                <a
+                                  href={career.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={`inline-flex items-center gap-1 text-[13.5px] underline underline-offset-4 transition-colors ${
+                                    career.liveStory
+                                      ? 'font-semibold text-[#D94841] hover:text-[#BF3B35]'
+                                      : 'font-medium text-[#16181A] hover:text-[#D94841]'
+                                  }`}
+                                >
+                                  <span>{career.linkText}</span>
+                                  <span aria-hidden="true">&rarr;</span>
+                                </a>
+                              </div>
+                            ))}
+                          </div>
+                        </SpecularBox>
+                      );
+                    })}
+                  </div>
+                )}
 
-        <div class="ssa-nav-row">
-          <label class="ssa-btn-secondary" for="qz-step-6">&larr; Back</label>
-          <label class="ssa-btn-primary" for="qz-step-8">Next &rarr;</label>
-        </div>
-      </div>
-    </div>
+                {/* Bottom Footer: White Retake SpecularButton + SlingButton CTA */}
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pt-2">
+                  <SpecularButton
+                    size="md"
+                    radius={18}
+                    tint="#FFFFFF"
+                    tintOpacity={1}
+                    textColor="#16181A"
+                    lineColor="#D94841"
+                    baseColor="#E2E2DE"
+                    intensity={1}
+                    idleIntensity={0.35}
+                    shineSize={10}
+                    shineFade={34}
+                    thickness={1.2}
+                    glow={1}
+                    followMouse
+                    proximity={250}
+                    onClick={handleRetake}
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    <span>Retake quiz</span>
+                  </SpecularButton>
 
-    <!-- QUESTION 8 -->
-    <div class="ssa-step step-8">
-      <div class="ssa-q-inner">
-        <div class="ssa-progress-row"><span>8 / 8</span></div>
-        <div class="ssa-progress-track"><div class="ssa-progress-fill" style="width:100%;"></div></div>
-
-        <h3 class="ssa-q-title">What kind of outcome would feel most rewarding in your career?</h3>
-
-        <div class="ssa-opt-list">
-          <label class="ssa-opt-row" for="q8-arch">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Seeing a circuit you designed taped out into millions of devices</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q8-ops">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Turning raw silicon wafers into high-yield physical chips</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q8-bridge">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Helping hardware teams pick and integrate the right silicon</span>
-            </span>
-          </label>
-          <label class="ssa-opt-row" for="q8-breakthrough">
-            <span class="ssa-radio-dot"></span>
-            <span class="ssa-opt-text">
-              <span class="ssa-opt-main">Discovering device or material breakthroughs for future computing</span>
-            </span>
-          </label>
-        </div>
-
-        <div class="ssa-nav-row">
-          <label class="ssa-btn-secondary" for="qz-step-7">&larr; Back</label>
-          <label class="ssa-btn-primary" for="qz-step-res">See results &rarr;</label>
-        </div>
-      </div>
-    </div>
-
-    <!-- RESULTS SCREEN -->
-    <div class="ssa-step step-res">
-      <div class="ssa-res-intro">
-        <h3>Your ranked career tracks</h3>
-        <p>Sorted from highest to lowest based on your eight answers.</p>
-      </div>
-
-      <div class="ssa-res-fallback">
-        <div style="font-weight:600;font-size:15px;margin-bottom:6px;">No answers selected yet.</div>
-        <p style="font-size:13.5px;color:#555B64;margin:0 0 16px;">Answer at least one question to see your ranked tracks.</p>
-        <label class="ssa-btn-primary" for="qz-step-1">Go to Question 1 &rarr;</label>
-      </div>
-
-      <div class="ssa-res-tracks">
-        <!-- TRACK A: DESIGN -->
-        <div class="ssa-res-track res-track-design">
-          <div class="ssa-track-head">
-            <div>
-              <h4 class="ssa-track-title">Chip Design &amp; Architecture</h4>
-              <p class="ssa-track-desc">Strong fit if you like structured logic, circuit layout, and deep focus work.</p>
-            </div>
-            <div class="ssa-score-box">
-              <div class="ssa-score-text score-d"></div>
-              <div class="ssa-score-bar"><div class="ssa-score-fill fill-d"></div></div>
-            </div>
+                  <div className="flex items-center gap-4">
+                    <div className="text-left sm:text-right">
+                      <div className="text-[14.5px] font-semibold text-[#16181A]">
+                        Explore all 9 domains
+                      </div>
+                      <div className="font-mono-tech text-[11.5px] text-[#838992]">
+                        Pull &amp; sling or tap to launch
+                      </div>
+                    </div>
+                    <SlingButton
+                      onSend={() =>
+                        window.open(
+                          'https://ssaco.org/silicon-stories',
+                          '_blank',
+                          'noopener,noreferrer'
+                        )
+                      }
+                      padColor="#f5f5f5"
+                      iconColor="#18181b"
+                      accentColor="#f5f5f5"
+                      wellColor="#27272a"
+                      bandColor="#52525b"
+                      size={56}
+                      strokeWidth={3}
+                      armAt={48}
+                      maxPull={160}
+                      launchSpeed={2600}
+                      recoil={0.2}
+                      flight={120}
+                      particles={14}
+                      spread={60}
+                      axis="any"
+                      tapSends
+                      disabled={false}
+                    />
+                  </div>
+                </div>
+              </main>
+            )}
           </div>
-          <div class="ssa-career-list">
-            <div class="ssa-career-item">
-              <div>
-                <div class="ssa-career-name">Physical Design Engineer</div>
-                <div class="ssa-career-why">Turns logical chip blueprints into the exact geometric transistor floorplan for manufacturing.</div>
-              </div>
-              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
-            </div>
-            <div class="ssa-career-item">
-              <div>
-                <div class="ssa-career-name">RTL / Digital Design Engineer</div>
-                <div class="ssa-career-why">Writes Verilog and SystemVerilog defining how processors and accelerators compute.</div>
-              </div>
-              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
-            </div>
-            <div class="ssa-career-item">
-              <div>
-                <div class="ssa-career-name">Verification / FPGA Engineer</div>
-                <div class="ssa-career-why">Tests billion-transistor designs in simulation and on FPGAs before tape-out.</div>
-              </div>
-              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- TRACK B: FAB & MANUFACTURING -->
-        <div class="ssa-res-track res-track-fab">
-          <div class="ssa-track-head">
-            <div>
-              <h4 class="ssa-track-title">Fab, Packaging &amp; Hardware</h4>
-              <p class="ssa-track-desc">Strong fit if you like hands-on troubleshooting, precision tools, and physical silicon.</p>
-            </div>
-            <div class="ssa-score-box">
-              <div class="ssa-score-text score-f"></div>
-              <div class="ssa-score-bar"><div class="ssa-score-fill fill-f"></div></div>
-            </div>
-          </div>
-          <div class="ssa-career-list">
-            <div class="ssa-career-item">
-              <div>
-                <div class="ssa-career-name">Equipment Engineer (Noah Willis, TSMC)</div>
-                <div class="ssa-career-why">Maintains, calibrates, and troubleshoots wafer fabrication tools inside the cleanroom.</div>
-              </div>
-              <a class="ssa-career-link live-story" href="https://ssaco.org/silicon-stories#noah-story" target="_blank" rel="noopener">Read Noah&rsquo;s story &rarr;</a>
-            </div>
-            <div class="ssa-career-item">
-              <div>
-                <div class="ssa-career-name">Process &amp; Yield Engineer</div>
-                <div class="ssa-career-why">Tunes lithography, etch, and deposition recipes so each wafer produces more working dies.</div>
-              </div>
-              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
-            </div>
-            <div class="ssa-career-item">
-              <div>
-                <div class="ssa-career-name">Packaging &amp; Test Engineer</div>
-                <div class="ssa-career-why">Connects finished dies into 2.5D/3D packages and validates hardware performance.</div>
-              </div>
-              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- TRACK C: APPLICATIONS & TECHNICAL SALES -->
-        <div class="ssa-res-track res-track-biz">
-          <div class="ssa-track-head">
-            <div>
-              <h4 class="ssa-track-title">Applications &amp; Technical Sales</h4>
-              <p class="ssa-track-desc">Strong fit if you combine engineering knowledge with customer collaboration and product strategy.</p>
-            </div>
-            <div class="ssa-score-box">
-              <div class="ssa-score-text score-b"></div>
-              <div class="ssa-score-bar"><div class="ssa-score-fill fill-b"></div></div>
-            </div>
-          </div>
-          <div class="ssa-career-list">
-            <div class="ssa-career-item">
-              <div>
-                <div class="ssa-career-name">Technical Sales Engineer (Sunny, TI)</div>
-                <div class="ssa-career-why">Works with hardware startups and large manufacturers to pick chips and solve system trade-offs.</div>
-              </div>
-              <a class="ssa-career-link live-story" href="https://ssaco.org/silicon-stories#sunny-story" target="_blank" rel="noopener">Read Sunny&rsquo;s story &rarr;</a>
-            </div>
-            <div class="ssa-career-item">
-              <div>
-                <div class="ssa-career-name">Field Applications Engineer (FAE)</div>
-                <div class="ssa-career-why">Reviews customer schematics, builds evaluation boards, and debugs real hardware bring-up.</div>
-              </div>
-              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
-            </div>
-            <div class="ssa-career-item">
-              <div>
-                <div class="ssa-career-name">Product Marketing Engineer</div>
-                <div class="ssa-career-why">Defines what chips a company builds next based on customer needs and market gaps.</div>
-              </div>
-              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- TRACK D: RESEARCH & MATERIALS -->
-        <div class="ssa-res-track res-track-res">
-          <div class="ssa-track-head">
-            <div>
-              <h4 class="ssa-track-title">Research &amp; Materials</h4>
-              <p class="ssa-track-desc">Strong fit if you want to work on fundamental physics, new materials, and future devices.</p>
-            </div>
-            <div class="ssa-score-box">
-              <div class="ssa-score-text score-r"></div>
-              <div class="ssa-score-bar"><div class="ssa-score-fill fill-r"></div></div>
-            </div>
-          </div>
-          <div class="ssa-career-list">
-            <div class="ssa-career-item">
-              <div>
-                <div class="ssa-career-name">Semiconductor Research Engineer</div>
-                <div class="ssa-career-why">Investigates new transistor structures, compute architectures, and advanced lithography.</div>
-              </div>
-              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
-            </div>
-            <div class="ssa-career-item">
-              <div>
-                <div class="ssa-career-name">Device Physics / Materials Engineer</div>
-                <div class="ssa-career-why">Studies electron transport, wide-bandgap materials (GaN/SiC), and nanoscale structures.</div>
-              </div>
-              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
-            </div>
-            <div class="ssa-career-item">
-              <div>
-                <div class="ssa-career-name">Photonics / Quantum Hardware Engineer</div>
-                <div class="ssa-career-why">Builds optical interconnects, MEMS sensors, and cryogenic quantum hardware on silicon.</div>
-              </div>
-              <a class="ssa-career-link" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">View career card &rarr;</a>
-            </div>
-          </div>
         </div>
       </div>
-
-      <div class="ssa-nav-row">
-        <label class="ssa-btn-secondary" for="qz-step-0">&#8634; Retake quiz</label>
-        <a class="ssa-btn-primary" href="https://ssaco.org/silicon-stories" target="_blank" rel="noopener">Explore all 9 domains &rarr;</a>
-      </div>
-    </div>
-  </div>
-</div>
-
-</body>
-</html>
+    </CursorGrid>
+  );
+}
