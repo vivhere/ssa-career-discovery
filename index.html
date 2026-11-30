@@ -54,9 +54,130 @@
     button.specular-surface:active {
       transform: scale(0.985);
     }
+
+    /* =========================================================================
+       CROSSHAIR CURSOR OVERLAY
+       (color="#18181b", targetEffect="lock", thickness=1, opacity=0.85,
+        smoothing=0.35, showCoordinates, lineStyle="solid", blendMode="normal",
+        gap=0, fade=0, clickPulse, hideCursor=false)
+    ========================================================================= */
+    .ch-root {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      mix-blend-mode: normal;
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+    .ch-root.ch-visible {
+      opacity: 1;
+    }
+    .ch-line-h {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 1px;
+      background-color: #18181b;
+      opacity: 0.85;
+      will-change: transform;
+    }
+    .ch-line-v {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 1px;
+      height: 100vh;
+      background-color: #18181b;
+      opacity: 0.85;
+      will-change: transform;
+    }
+    .ch-lock-box {
+      position: fixed;
+      left: 0;
+      top: 0;
+      border: 1px solid #18181b;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, width, height, opacity;
+      transition:
+        width 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        height 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 180ms ease,
+        opacity 150ms ease;
+    }
+    .ch-root.ch-locked .ch-lock-box {
+      opacity: 0.85;
+    }
+    .ch-lock-tick {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-color: #D94841;
+      border-style: solid;
+      border-width: 0;
+    }
+    .ch-lock-tick.tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+    .ch-lock-tick.tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; }
+    .ch-lock-tick.bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; }
+    .ch-lock-tick.br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+
+    .ch-coords {
+      position: fixed;
+      left: 0;
+      top: 0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(24, 24, 27, 0.16);
+      color: #18181b;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      will-change: transform;
+      box-shadow: 0 2px 6px rgba(24, 24, 27, 0.06);
+    }
+    .ch-root.ch-locked .ch-coords {
+      border-color: rgba(217, 72, 65, 0.45);
+      color: #D94841;
+    }
+    .ch-pulse {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 14px;
+      height: 14px;
+      margin-left: -7px;
+      margin-top: -7px;
+      border-radius: 9999px;
+      border: 1.5px solid #18181b;
+      pointer-events: none;
+      animation: chPulseOut 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes chPulseOut {
+      0% { transform: scale(0.5); opacity: 0.9; }
+      100% { transform: scale(3.2); opacity: 0; }
+    }
   </style>
 </head>
 <body class="bg-[#FAFAFA] text-[#16181A] antialiased selection:bg-[#D94841]/15 selection:text-[#16181A]">
+  <!-- Crosshair Cursor Overlay -->
+  <div id="crosshair-root" class="ch-root" aria-hidden="true">
+    <div id="ch-line-h" class="ch-line-h"></div>
+    <div id="ch-line-v" class="ch-line-v"></div>
+    <div id="ch-lock-box" class="ch-lock-box">
+      <span class="ch-lock-tick tl"></span>
+      <span class="ch-lock-tick tr"></span>
+      <span class="ch-lock-tick bl"></span>
+      <span class="ch-lock-tick br"></span>
+    </div>
+    <div id="ch-coords" class="ch-coords">X: 0  Y: 0</div>
+  </div>
+
   <!-- Interactive CursorGrid Background Canvas -->
   <canvas
     id="cursor-grid-canvas"
@@ -98,6 +219,131 @@
   <script>
     (function () {
       'use strict';
+
+      // ======================================================================
+      // CROSSHAIR CURSOR ENGINE
+      // (color="#18181b", targetEffect="lock", thickness=1, opacity=0.85,
+      //  smoothing=0.35, showCoordinates, lineStyle="solid", blendMode="normal",
+      //  gap=0, fade=0, clickPulse, hideCursor=false)
+      // ======================================================================
+
+      function initCrosshair() {
+        const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        if (!isFinePointer) return;
+
+        const root = document.getElementById('crosshair-root');
+        const lineH = document.getElementById('ch-line-h');
+        const lineV = document.getElementById('ch-line-v');
+        const lockBox = document.getElementById('ch-lock-box');
+        const coordsEl = document.getElementById('ch-coords');
+        if (!root || !lineH || !lineV || !lockBox || !coordsEl) return;
+
+        const SMOOTHING = 0.35;
+        const LOCK_PAD = 4;
+        const TARGET_SELECTOR = 'a, button, [role="radio"], [role="button"], #wafer-interactive-box';
+
+        let rawX = -999, rawY = -999;
+        let curX = -999, curY = -999;
+        let visible = false;
+        let lockedEl = null;
+
+        function resolveTarget(x, y) {
+          const el = document.elementFromPoint(x, y);
+          const candidate = el ? el.closest(TARGET_SELECTOR) : null;
+          if (candidate !== lockedEl) {
+            lockedEl = candidate;
+            root.classList.toggle('ch-locked', Boolean(lockedEl));
+          }
+        }
+
+        window.addEventListener(
+          'pointermove',
+          (e) => {
+            rawX = e.clientX;
+            rawY = e.clientY;
+            if (!visible) {
+              visible = true;
+              curX = rawX;
+              curY = rawY;
+              root.classList.add('ch-visible');
+            }
+            resolveTarget(rawX, rawY);
+          },
+          { passive: true }
+        );
+
+        window.addEventListener(
+          'pointerdown',
+          (e) => {
+            if (!visible) return;
+            const pulse = document.createElement('div');
+            pulse.className = 'ch-pulse';
+            pulse.style.left = `${Math.round(curX)}px`;
+            pulse.style.top = `${Math.round(curY)}px`;
+            if (lockedEl) pulse.style.borderColor = '#D94841';
+            root.appendChild(pulse);
+            setTimeout(() => pulse.remove(), 440);
+          },
+          { passive: true }
+        );
+
+        document.addEventListener('pointerleave', () => {
+          visible = false;
+          lockedEl = null;
+          root.classList.remove('ch-visible', 'ch-locked');
+        });
+
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (visible) resolveTarget(rawX, rawY);
+          },
+          { passive: true }
+        );
+
+        function tick() {
+          if (visible) {
+            let targetX = rawX;
+            let targetY = rawY;
+
+            if (lockedEl && document.contains(lockedEl)) {
+              const rect = lockedEl.getBoundingClientRect();
+              if (rect.width > 0 && rect.height > 0) {
+                targetX = rect.left + rect.width / 2;
+                targetY = rect.top + rect.height / 2;
+                const cs = window.getComputedStyle(lockedEl);
+                const br = parseFloat(cs.borderTopLeftRadius) || 4;
+                const w = rect.width + LOCK_PAD * 2;
+                const h = rect.height + LOCK_PAD * 2;
+                lockBox.style.width = `${w}px`;
+                lockBox.style.height = `${h}px`;
+                lockBox.style.borderRadius = `${Math.min(22, br + 2)}px`;
+                lockBox.style.transform = `translate3d(${(rect.left - LOCK_PAD).toFixed(1)}px, ${(rect.top - LOCK_PAD).toFixed(1)}px, 0)`;
+              } else {
+                lockedEl = null;
+                root.classList.remove('ch-locked');
+              }
+            }
+
+            curX += (targetX - curX) * SMOOTHING;
+            curY += (targetY - curY) * SMOOTHING;
+
+            lineH.style.transform = `translate3d(0, ${curY.toFixed(1)}px, 0)`;
+            lineV.style.transform = `translate3d(${curX.toFixed(1)}px, 0, 0)`;
+
+            const rx = Math.round(curX);
+            const ry = Math.round(curY);
+            coordsEl.textContent = lockedEl ? `LOCK [${rx}, ${ry}]` : `X: ${rx}  Y: ${ry}`;
+
+            const offsetX = curX > window.innerWidth - 130 ? -112 : 10;
+            const offsetY = curY > window.innerHeight - 36 ? -26 : 10;
+            coordsEl.style.transform = `translate3d(${(curX + offsetX).toFixed(1)}px, ${(curY + offsetY).toFixed(1)}px, 0)`;
+          }
+          requestAnimationFrame(tick);
+        }
+
+        requestAnimationFrame(tick);
+      }
 
       // ======================================================================
       // DATA: QUESTIONS, CIRCULAR TEXT THEMES & CAREER TRACKS
@@ -606,7 +852,7 @@
                 if (d < bandWidth * 0.55) {
                   const waveAmt = (1 - d / (bandWidth * 0.55)) * (1 - progress);
                   const key = `${col},${row}`;
-                  const existing = cells.get(key);
+                  const existing = state.cells.get(key);
                   if (!existing) {
                     cells.set(key, {
                       col,
@@ -2180,6 +2426,7 @@
 
       // Boot
       brandHomeBtn.addEventListener('click', () => goToStep(0));
+      initCrosshair();
       initCursorGrid();
       initSpecularTracker();
       renderStep();
